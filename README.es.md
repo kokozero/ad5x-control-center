@@ -24,6 +24,37 @@ Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al re
 
 Sin publicidad, analítica, telemetría en nube ni exportación a Excel.
 
+## 🚀 Hoja de ruta — Próximas novedades
+
+¡La edición comunitaria sigue evolucionando!
+
+### Versión 0.6 — Personalización
+- Avisos opcionales de actualización.
+- Interfaz personalizable.
+- Primeras pruebas de conexión mediante VPN privada.
+
+### Versión 0.7 — Monitorización remota
+- Monitorización desde cualquier lugar mediante VPN privada.
+- Notificaciones de estado y errores de impresión.
+- Avisos de pérdida de conexión.
+- Visualización remota de cámara compatible.
+- Reconexión automática.
+
+### Versiones posteriores
+- Soluciones de acceso remoto autogestionadas.
+- Modo remoto de solo lectura.
+- Controles remotos sujetos a pruebas de seguridad.
+
+Gratis, libre y sin dependencia obligatoria de la nube.
+
+Estas funciones están previstas y sujetas a pruebas y
+sugerencias de la comunidad, sin fechas garantizadas.
+La monitorización remota no sustituye la supervisión presencial.
+
+**¡Ayúdanos a construir el futuro de AD5X Control Center!**
+
+[Comparte tus ideas y sugerencias](https://github.com/kokozero/ad5x-control-center/issues).
+
 ## Compatibilidad
 
 | Elemento | Estado |
