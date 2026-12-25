@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-3.0-only
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'es.ad5x.control.community'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'es.ad5x.control.community'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.4.0-ce.1'
+    }
+    // Debug builds use the developer's standard local Android debug key.
+    // Release APKs must be signed separately with a maintainer-owned key.
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

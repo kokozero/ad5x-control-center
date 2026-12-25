@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+: "${ECJ_JAR:?Path to Eclipse Java Compiler jar}"
+: "${ANDROID_JAR:?Path to Android API 34 android.jar}"
+: "${JSON_TEST_JAR:?Path to standalone org.json jar for JVM tests}"
+P="$ROOT/app/src/main/java/es/ad5x/control/community"
+OUT="$ROOT/build-direct/test"
+mkdir -p "$OUT"
+java -jar "$ECJ_JAR" -source 1.8 -target 1.8 -proc:none -encoding UTF-8 -classpath "$JSON_TEST_JAR:$ANDROID_JAR" -d "$OUT" "$P"/{PrinterClient,ControlPolicy,MonitorState,JobTracker}.java "$ROOT/tests"/{MonitorStateTest,ControlAndHistoryTest}.java
+java -cp "$OUT:$JSON_TEST_JAR" es.ad5x.control.community.MonitorStateTest
+java -cp "$OUT:$JSON_TEST_JAR" es.ad5x.control.community.ControlAndHistoryTest
