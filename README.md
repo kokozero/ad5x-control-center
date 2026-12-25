@@ -24,6 +24,37 @@ A free, open-source, local-network Android app for the Flashforge AD5X. It grew 
 
 No advertising, analytics or cloud telemetry is included. No Excel export.
 
+## 🚀 Roadmap — What's coming next
+
+Community Edition is actively evolving!
+
+### Version 0.6 — Personalisation
+- Optional update notifications.
+- Customisable dashboard.
+- Initial private VPN compatibility testing.
+
+### Version 0.7 — Remote Monitoring
+- Monitor your printer from anywhere via a private VPN.
+- Print status and error notifications.
+- Connection loss alerts.
+- Remote camera monitoring, where supported.
+- Automatic reconnection.
+
+### Future releases
+- Self-hosted remote access solutions.
+- Read-only remote monitoring mode.
+- Secure remote controls, subject to safety testing.
+
+Free, open source and no mandatory cloud dependency.
+
+These are planned features, subject to testing and
+community feedback, without guaranteed release dates.
+Remote monitoring does not replace in-person supervision.
+
+**Help us shape the future of AD5X Control Center!**
+
+[Share your ideas and suggestions](https://github.com/kokozero/ad5x-control-center/issues).
+
 ## Compatibility and status
 
 | Item | Status |
