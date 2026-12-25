@@ -10,7 +10,7 @@ AJ="${ANDROID_JAR:-$SDK/platforms/android-34/android.jar}"
 OUT="$ROOT/build-direct"
 mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/gen"
 "$BT/aapt2" compile --dir "$ROOT/app/src/main/res" -o "$OUT/resources.zip"
-"$BT/aapt2" link -I "$AJ" --manifest "$ROOT/app/src/main/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 34 --version-code 1 --version-name 0.4.0-ce.1 -A "$ROOT/app/src/main/assets" -R "$OUT/resources.zip" --java "$OUT/gen" -o "$OUT/resources.apk"
+"$BT/aapt2" link -I "$AJ" --manifest "$ROOT/app/src/main/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 34 --version-code 2 --version-name 0.5.0-ce.1 -A "$ROOT/app/src/main/assets" -R "$OUT/resources.zip" --java "$OUT/gen" -o "$OUT/resources.apk"
 mapfile -d '' SOURCES < <(find "$ROOT/app/src/main/java" "$OUT/gen" -name '*.java' -print0)
 java -jar "$ECJ_JAR" -source 1.8 -target 1.8 -proc:none -encoding UTF-8 -bootclasspath "$AJ" -d "$OUT/classes" "${SOURCES[@]}"
 mapfile -d '' CLASSES < <(find "$OUT/classes" -name '*.class' -print0)

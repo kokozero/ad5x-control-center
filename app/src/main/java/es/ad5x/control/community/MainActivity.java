@@ -92,6 +92,13 @@ public class MainActivity extends Activity {
         }
     }
     private class Bridge {
+        @JavascriptInterface public String getUiLanguage(){return "en".equals(prefs.getString("uiLanguage","es"))?"en":"es";}
+        @JavascriptInterface public void setUiLanguage(String language){
+            prefs.edit().putString("uiLanguage","en".equals(language)?"en":"es").apply();
+            runOnUiThread(new Runnable(){public void run(){MonitorService.refreshLanguage();}});
+        }
+        @JavascriptInterface public String getDashboardMode(){return "instrument".equals(prefs.getString("dashboardMode","normal"))?"instrument":"normal";}
+        @JavascriptInterface public void setDashboardMode(String mode){prefs.edit().putString("dashboardMode","instrument".equals(mode)?"instrument":"normal").apply();}
         @JavascriptInterface public String getConfig() {
             try {
                 return new JSONObject().put("ip", prefs.getString("ip",""))

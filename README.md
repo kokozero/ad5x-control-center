@@ -12,12 +12,14 @@ A free, open-source, local-network Android app for the Flashforge AD5X. It grew 
 
 ## What it does
 
-- Live print progress, elapsed and remaining time, current layer and printer state.
+- Live print progress, elapsed and remaining time, current layer and printer state, plus an estimated finish time from a recent active-print reading.
+- Switch between Spanish and English, or use the large, read-only instrument view with progress, finish time, temperatures and material status.
 - Extruder and bed temperatures, target values, and a 15-minute chart that continues collecting measurements while the foreground monitor service runs.
 - IFS material slots, print speed and part-cooling fan information when reported by the printer.
 - Confirmed pause, resume, cancel, idle preheating, heater shutdown, speed and part-cooling fan adjustments. Controls are restricted by printer state.
 - Print history (up to 200 observed jobs) and Android notifications.
 - **Workshop**: estimated material/electricity costs, manual spool inventory, history statistics, configurable maintenance interval, editable PLA/PETG/TPU preheat presets, optional LAN camera snapshots.
+- Filament check: advisory comparison of whole-job estimated mass with recorded stock in loaded IFS slots, and a manual slicer-based per-slot check in Workshop.
 - Local demo mode with simulated readings; it never sends printer commands.
 
 No advertising, analytics or cloud telemetry is included. No Excel export.
@@ -29,21 +31,25 @@ No advertising, analytics or cloud telemetry is included. No Excel export.
 | Printer | Flashforge AD5X, LAN-only mode; community-documented API |
 | Android | Android 8.0+ (API 26), target/compile SDK 34 |
 | Tested hardware | The personal predecessor was used on a Galaxy Tab A8 SM-X200 / Android 14 with an AD5X |
-| Interface | Spanish at present; English and Spanish documentation |
+| Interface | Spanish and English; bilingual documentation |
 | Camera | Optional; firmware/accessory must expose the expected local HTTP endpoint |
-| Release | 0.4.0-ce.1, initial community release candidate |
+| Release | 0.5.0-ce.1, community release candidate |
 
-The community edition is a separate application ID: `es.ad5x.control.community`. It can coexist with the original private edition. It starts with blank connection details and its own local data; it does not migrate the private edition's settings or history. New package/signature and installation on physical devices still need a user check.
+The community edition is a separate application ID: `es.ad5x.control.community`. It can coexist with the original private edition. It starts with blank connection details and its own local data; it does not migrate the private edition's settings or history. Updates from the official Community Edition 0.4.0-ce.1 use the same application ID and signing certificate. Physical installation and the new features still need on-device verification.
 
 Other models, firmware versions and Android devices are **not guaranteed**. Report compatibility results without sharing identifiers or credentials.
 
 ## Install
 
-1. Download the signed Community Edition APK from the repository's **Releases** section (once published). The corresponding source is provided in the same release. Compare the APK SHA-256 with the checksum published alongside it.
+1. Download the signed Community Edition APK from the repository's [**Releases** section](https://github.com/kokozero/ad5x-control-center/releases). The corresponding source is provided in the same release. Compare the APK SHA-256 with the checksum published alongside it.
 2. On the AD5X enable **LAN Only** mode. Connect printer and tablet to the same trusted local Wi-Fi/network.
 3. On Android allow the source app to install the APK if prompted; disable that installation permission afterward. Keep system protection enabled.
 4. Open **Ajustes** (Settings) and enter your printer's own local IPv4, serial number (SN) and LAN PIN/check code. Tap **Guardar y conectar**.
 5. Check the readings and chart first. Allow notifications if you want the monitor and job alerts.
+
+![Large instrument view, simulated readings](docs/instruments.png)
+
+![Workshop filament check, simulated values](docs/filament-check.png)
 
 ![Workshop cost calculator, simulated values](docs/workshop.png)
 
@@ -54,6 +60,8 @@ Other models, firmware versions and Android devices are **not guaranteed**. Repo
 - Stopping the monitoring service does **not** shut off heaters or stop a print. The foreground service can still be interrupted by Android, reboot, a network outage or loss of power.
 - Local HTTP is not encrypted. Keep the printer and app on a trusted LAN; do not expose printer ports to the internet.
 - Connection settings are stored in Android app-private preferences (no additional encryption); backups are disabled. History and workshop data are local. Never post screenshots or bug reports containing your SN, PIN or private network information.
+- The finish time is an estimate based on a recent firmware reading; it disappears when the print is paused, data is stale, or the remaining time is unavailable.
+- Filament warnings are visual advisories, not sensor measurements or automatic pauses. Total stock cannot prove that each colour is sufficient. For multicolour jobs, enter the slicer’s planned grams for the corresponding IFS slots and compare with manually recorded stock; the plan is not stored.
 - Spool stock is manually adjusted. Firmware weight is an estimate, potentially incomplete for multicolour jobs. Electricity cost uses your estimated average power and tariff, not metered energy. Maintenance hours are based on observed closed jobs, not an internal lifetime counter.
 - Camera snapshots are optional and only requested while enabled and visible. Opening a camera stream in your browser is an explicit action.
 

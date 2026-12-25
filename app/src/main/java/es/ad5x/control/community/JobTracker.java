@@ -9,8 +9,8 @@ import java.util.List;
 /** Tracks explicitly observed jobs; never guesses a success from a lost connection. */
 final class JobTracker {
     static final class Alert {
-        final String title,message;
-        Alert(String t,String m){title=t;message=m;}
+        final String title,message,titleEn,messageEn;
+        Alert(String t,String m,String te,String me){title=t;message=m;titleEn=te;messageEn=me;}
     }
     private JSONObject active;
     private JSONArray entries=new JSONArray();
@@ -52,7 +52,7 @@ final class JobTracker {
         List<Alert> alerts=new ArrayList<>();
         if(result.data==null){
             if(++failures>=3&&active!=null&&!lostNotice){
-                lostNotice=true;alerts.add(new Alert("AD5X · Sin conexión","No se reciben datos de la impresión. Comprueba la impresora."));
+                lostNotice=true;alerts.add(new Alert("AD5X · Sin conexión","No se reciben datos de la impresión. Comprueba la impresora.","AD5X · Offline","No print data is being received. Check the printer."));
             }
             return alerts;
         }
@@ -61,7 +61,7 @@ final class JobTracker {
         boolean err="error".equals(state)||!error.isEmpty();
         String marker=err?(error.isEmpty()?"estado_error":error):"";
         if(!marker.equals(lastError)){
-            if(!marker.isEmpty())alerts.add(new Alert("AD5X · Aviso de impresora",error.isEmpty()?"La impresora ha comunicado un error.":("Código "+error+". Consulta el panel físico.")));
+            if(!marker.isEmpty())alerts.add(new Alert("AD5X · Aviso de impresora",error.isEmpty()?"La impresora ha comunicado un error.":("Código "+error+". Consulta el panel físico."),"AD5X · Printer alert",error.isEmpty()?"The printer reported an error.":("Code "+error+". Check the physical screen.")));
             lastError=marker;dirty=true;
         }
         double elapsed=ControlPolicy.elapsed(d);
@@ -101,8 +101,8 @@ final class JobTracker {
         JSONArray next=new JSONArray();next.put(active);
         for(int i=0;i<Math.min(entries.length(),199);i++)next.put(entries.opt(i));
         entries=next;
-        if("completed".equals(outcome))alerts.add(new Alert("AD5X · Impresión finalizada",active.optString("name","Tu trabajo")+" ha terminado."));
-        else if("canceled".equals(outcome))alerts.add(new Alert("AD5X · Impresión cancelada",active.optString("name","Tu trabajo")+" fue cancelado."));
+        if("completed".equals(outcome))alerts.add(new Alert("AD5X · Impresión finalizada",active.optString("name","Tu trabajo")+" ha terminado.","AD5X · Print complete",active.optString("name","Your job")+" has completed."));
+        else if("canceled".equals(outcome))alerts.add(new Alert("AD5X · Impresión cancelada",active.optString("name","Tu trabajo")+" fue cancelado.","AD5X · Print cancelled",active.optString("name","Your job")+" was cancelled."));
         active=null;dirty=true;
     }
     synchronized boolean needsSave(long now){return dirty||(active!=null&&now-lastSaved>=30000);}

@@ -7,15 +7,15 @@
 <body>
 <header>
   <div class="brand"><div class="brand-icon" aria-hidden="true">▰</div><div><h1>AD5X <span>Control Center</span></h1><p id="subtitle">Community Edition · monitor local</p></div></div>
-  <div class="header-actions"><span class="connection" id="connection"><i></i><span id="connectionText">Sin configurar</span></span><button id="monitorButton" class="quiet" hidden>Iniciar monitor</button><button id="demoButton" class="quiet">Demostración</button><button id="settingsButton" class="primary">⚙ Ajustes</button></div>
+  <div class="header-actions"><span class="connection" id="connection"><i></i><span id="connectionText">Sin configurar</span></span><button id="monitorButton" class="quiet" hidden>Iniciar monitor</button><button id="demoButton" class="quiet">Demostración</button><button id="languageButton" class="quiet language-switch" type="button" aria-label="Cambiar idioma">ES / EN</button><button id="settingsButton" class="primary">⚙ Ajustes</button></div>
 </header>
-<div class="status-row"><div id="banner" role="status" class="banner">Configura la conexión a tu impresora o explora la demostración.</div><button id="controlsButton" class="primary">Controles</button><button id="historyButton" class="quiet">Historial</button><button id="workshopButton" class="quiet">Taller</button></div>
+<div class="status-row"><div id="banner" role="status" class="banner">Configura la conexión a tu impresora o explora la demostración.</div><button id="instrumentButton" class="quiet" type="button" aria-pressed="false">Vista grande</button><button id="controlsButton" class="primary">Controles</button><button id="historyButton" class="quiet">Historial</button><button id="workshopButton" class="quiet">Taller</button></div>
 <main class="dashboard">
   <section class="primary-col">
     <article class="card job">
       <div class="section-head"><h2>Impresión</h2><span id="jobState" class="state">—</span></div>
       <div class="file" id="fileName">Sin datos</div>
-      <div class="progress-row"><div class="progress-value" id="progress">—<small>%</small></div><div class="remaining"><span>Tiempo restante</span><strong id="remaining">—</strong></div></div>
+      <div class="progress-row"><div class="progress-value" id="progress">—<small>%</small></div><div class="remaining"><span>Tiempo restante</span><strong id="remaining">—</strong><span class="eta-line"><span>Fin estimado</span> <b id="finishTime">—</b></span></div></div>
       <div class="track" role="progressbar" aria-label="Progreso de impresión" aria-valuemin="0" aria-valuemax="100" id="track"><div id="bar"></div></div>
       <div class="job-bottom"><div><label>Transcurrido</label><strong id="elapsed">—</strong></div><div><label>Capa</label><strong id="layer">—</strong></div><div><label>Velocidad ajustada</label><strong id="speed">—</strong></div></div>
     </article>
@@ -27,6 +27,7 @@
         <div class="slot"><div class="spool"></div><strong>IFS 3</strong><span>—</span><small>Sin datos</small></div>
         <div class="slot"><div class="spool"></div><strong>IFS 4</strong><span>—</span><small>Sin datos</small></div>
       </div>
+      <button id="filamentStatus" class="filament-status" type="button">Comprobar filamento</button>
     </article>
   </section>
   <section class="secondary-col">
@@ -42,7 +43,25 @@
     </article>
   </section>
 </main>
-<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><button id="aboutButton" class="quiet about-link" type="button">CE 0.4.0 · GPL v3</button></footer>
+<main id="instrumentView" class="instrument-view" hidden aria-label="Cuadro de instrumentos">
+  <article class="card instrument-progress">
+    <div class="section-head"><h2>Impresión</h2><span id="bigState" class="state">—</span></div>
+    <div id="bigFile" class="file">Sin datos</div>
+    <strong class="big-progress" id="bigProgress">—</strong>
+    <div class="track" role="progressbar" id="bigTrack" aria-label="Progreso de impresión" aria-valuemin="0" aria-valuemax="100"><div id="bigBar"></div></div>
+    <div class="instrument-sub"><label>Tiempo restante</label><strong id="bigRemaining">—</strong></div>
+    <div class="instrument-detail"><span>Capa</span> <strong id="bigLayer">—</strong><span>Velocidad ajustada</span><strong id="bigSpeed">—</strong></div>
+  </article>
+  <div class="instrument-right">
+    <article class="card instrument-eta"><label>Fin estimado</label><strong id="bigFinish">—</strong><small id="bigFinishNote">Solo con una impresión en curso</small></article>
+    <div class="instrument-temperatures">
+      <article class="card temp nozzle"><label><i></i> Extrusor</label><strong id="bigNozzle">—</strong><span>Objetivo <b id="bigNozzleTarget">—</b></span></article>
+      <article class="card temp bed"><label><i></i> Cama caliente</label><strong id="bigBed">—</strong><span>Objetivo <b id="bigBedTarget">—</b></span></article>
+    </div>
+    <article id="bigStock" class="card instrument-stock"><label>Filamento</label><strong id="bigStockMessage">—</strong><small id="bigStockDetail"></small></article>
+  </div>
+</main>
+<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><button id="aboutButton" class="quiet about-link" type="button">CE 0.5.0 · GPL v3</button></footer>
 <dialog id="settings">
   <form id="configForm">
     <div class="dialog-head"><div><h2>Conectar impresora</h2><p>AD5X en la misma red wifi y en modo Solo LAN.</p></div><button type="button" class="quiet" id="closeSettings" aria-label="Cerrar ajustes">✕</button></div>
@@ -84,7 +103,7 @@
 <dialog id="workshop" class="workshop-dialog">
   <div class="dialog-head"><div><h2>Taller AD5X</h2><p id="workshopNote">Herramientas y datos de tu impresora</p></div><button type="button" class="quiet" id="closeWorkshop" aria-label="Cerrar taller">✕</button></div>
   <nav class="tabs" aria-label="Herramientas del taller">
-    <button data-tab="cost" type="button">Costes</button><button data-tab="spools" type="button">Bobinas</button><button data-tab="stats" type="button">Estadísticas</button><button data-tab="maintenance" type="button">Mantenimiento</button><button data-tab="profiles" type="button">Perfiles</button><button data-tab="camera" type="button">Cámara</button>
+    <button data-tab="cost" type="button">Costes</button><button data-tab="spools" type="button">Bobinas</button><button data-tab="check" type="button">Filamento</button><button data-tab="stats" type="button">Estadísticas</button><button data-tab="maintenance" type="button">Mantenimiento</button><button data-tab="profiles" type="button">Perfiles</button><button data-tab="camera" type="button">Cámara</button>
   </nav>
   <p id="workshopMessage" role="status"></p>
   <section data-pane="cost">
@@ -108,7 +127,7 @@
     <form id="spoolForm">
       <div class="field-grid">
         <label>Nombre / color<input id="spoolName" maxlength="60" required placeholder="PLA blanco"></label>
-        <label>Material<select id="spoolMaterial"><option>PLA</option><option>PETG</option><option>TPU</option><option>Otro</option></select></label>
+        <label>Material<select id="spoolMaterial"><option>PLA</option><option>PETG</option><option>TPU</option><option value="Otro">Otro</option></select></label>
         <label>Gramos restantes<input id="spoolGrams" type="number" min="0" max="10000" step="any" value="1000" required></label>
         <label>Precio (€/kg)<input id="spoolPrice" type="number" min="0" max="10000" step="any" placeholder="0" required></label>
         <label>Ubicación<select id="spoolSlot"><option value="0">Reserva</option><option value="1">IFS 1</option><option value="2">IFS 2</option><option value="3">IFS 3</option><option value="4">IFS 4</option></select></label>
@@ -117,6 +136,17 @@
     </form>
     <div id="spoolRows" class="spool-rows"></div>
     <p class="privacy">Stock manual. Introduce los gramos usados según el laminador o la báscula. La cantidad no se descuenta automáticamente; la ranura es una asignación manual.</p>
+  </section>
+  <section data-pane="check" hidden>
+    <div class="tool-head"><h3>Comprobación de filamento</h3><span class="small-tag">Stock manual</span></div>
+    <div class="check-summary" id="checkAuto" role="status"></div>
+    <p class="privacy">La estimación del firmware corresponde al trabajo completo y puede no incluir todos los colores. No equivale al filamento que queda por consumir. Una suma suficiente no garantiza que haya cantidad suficiente de cada color.</p>
+    <h3>Antes de imprimir: gramos por ranura</h3>
+    <p class="privacy">Introduce los gramos de cada color según tu laminador (incluye purga y margen). Deja vacías las ranuras que no uses. Se compara con las bobinas asignadas manualmente a IFS en el inventario.</p>
+    <div class="filament-check-grid" id="checkRows"></div>
+    <div id="checkResult" class="control-status" role="status"></div>
+    <button id="clearCheck" class="quiet" type="button">Limpiar comprobación</button>
+    <p class="privacy">No se modifica el inventario ni se bloquea, pausa o cancela una impresión automáticamente. Revisa físicamente las bobinas antes de comenzar.</p>
   </section>
   <section data-pane="stats" hidden>
     <div class="tool-head"><h3>Estadísticas del historial</h3><button id="refreshStats" class="quiet">Actualizar</button></div>
@@ -144,7 +174,7 @@
   </section>
 </dialog>
 <dialog id="aboutDialog" class="history-dialog">
-  <div class="dialog-head"><div><h2>AD5X Control Center</h2><p>Community Edition · 0.4.0-ce.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
+  <div class="dialog-head"><div><h2>AD5X Control Center</h2><p>Community Edition · 0.5.0-ce.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
   <p>Proyecto independiente de código abierto para la Flashforge AD5X, impulsado por @KokoZero. No está afiliado a Flashforge.</p>
   <p>Licencia GNU GPL v3. Puedes usar, estudiar, modificar y redistribuir este software conforme a los términos de la licencia. Se entrega sin garantía.</p>
   <p class="privacy">El código fuente correspondiente y las instrucciones de compilación acompañan la publicación del APK. No compartas tu PIN ni tus claves personales.</p>
@@ -824,5 +854,5 @@ Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
 </pre></details>
 </dialog>
-<script src="panel.js"></script><script src="workshop.js"></script>
+<script src="i18n.js"></script><script src="panel.js"></script><script src="workshop.js"></script><script src="instruments.js"></script>
 </body></html>

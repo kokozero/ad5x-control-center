@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 "use strict";
+const L=typeof I18n!=="undefined"?I18n:require("./i18n.js");
 const $=id=>document.getElementById(id);
 const native=typeof NativePanel!=="undefined"?NativePanel:null;
 const statusNames={ready:"Preparada",printing:"Imprimiendo",heating:"Calentando",busy:"Ocupada",pausing:"Pausando",pause:"En pausa",paused:"En pausa",canceling:"Cancelando",cancel:"Cancelada",completed:"Completada",error:"Error",calibrate_doing:"Calibrando",downloading:"Recibiendo archivo",sending:"Enviando datos",unzipping:"Extrayendo archivo"};
@@ -23,12 +24,12 @@ function slotModels(info){
   const zeroBased=list.some(x=>numeric(x,"slotId")===0);
   return Array.from({length:4},(_,i)=>{
     const slot=list.find(x=>numeric(x,"slotId")===i+(zeroBased?0:1));
-    if(!slot)return {name:"—",state:"Sin datos",color:null,empty:false};
+    if(!slot)return {name:"—",state:L.t("Sin datos"),color:null,empty:false};
     const present=slot.hasFilament;
     const known=present===true||present===false||present===1||present===0||present==="true"||present==="false";
     const filled=present===true||present===1||present==="true";
     const c=typeof slot.materialColor==="string"&&/^#[a-fA-F0-9]{6}$/.test(slot.materialColor)?slot.materialColor:null;
-    return {name:known&&!filled?"—":(typeof slot.materialName==="string"&&slot.materialName.trim()?slot.materialName:"—"),state:known?(filled?"Cargado":"Vacío"):"No informado",color:known&&!filled?null:c,empty:known&&!filled};
+    return {name:known&&!filled?"—":(typeof slot.materialName==="string"&&slot.materialName.trim()?slot.materialName:"—"),state:known?(filled?L.t("Cargado"):L.t("Vacío")):L.t("No informado"),color:known&&!filled?null:c,empty:known&&!filled};
   });
 }
 function normalize(o){
@@ -36,7 +37,7 @@ function normalize(o){
   const named=typeof o.printFileName==="string"&&o.printFileName.trim()!=="";
   const job=jobStates.has(state)&&(named||["printing","pause","paused","pausing","canceling","completed","cancel"].includes(state));
   const progress=job?bounded(o,"printProgress",0,1):null;
-  const x={state,job,progress,filename:job?(named?o.printFileName:"Archivo no informado"):"Sin impresión activa",
+  const x={state,job,progress,filename:job?(named?o.printFileName:L.t("Archivo no informado")):L.t("Sin impresión activa"),
     remaining:job&&state!=="completed"&&state!=="cancel"?bounded(o,"estimatedTime",0,1e8):null,
     elapsed:job?bounded(o,"printDuration",0,1e8):null,
     layer:job?bounded(o,"printLayer",0,1e7):null,layers:job?bounded(o,"targetPrintLayer",1,1e7):null,
@@ -54,13 +55,13 @@ function setConnection(kind,text,message,level=""){
 function renderEmpty(){
   liveRaw=null;liveSampledAt=0;refreshControls();
   for(const id of ["remaining","elapsed","layer","speed","nozzle","nozzleTarget","bed","bedTarget"])$(id).textContent="—";
-  $("fileName").textContent="Sin datos";
+  $("fileName").textContent=L.t("Sin datos");
   $("jobState").textContent="—";$("jobState").className="state";
   $("progress").textContent="—";$("bar").style.width="0%";$("track").removeAttribute("aria-valuenow");
-  $("fan").textContent="Ventilador —";$("firmware").textContent="Firmware —";
-  $("updated").textContent="Sin lecturas recibidas";
+  $("fan").textContent=L.t("Ventilador —");$("firmware").textContent="Firmware —";
+  $("updated").textContent=L.t("Sin lecturas recibidas");
   renderSlots(slotModels(null));
-  drawChart();
+  drawChart();if(typeof refreshInstruments==="function")refreshInstruments(null,null,0);
 }
 function renderSlots(slots){
   Array.from($("slots").children).forEach((el,i)=>{
@@ -76,7 +77,7 @@ function addPoint(x){
 }
 function display(raw,sampledAt=Date.now()){
   const x=normalize(raw);last=x;staleAt=sampledAt;
-  const statusText=statusNames[x.state]||x.state||"Desconocido";
+  const statusText=L.t(statusNames[x.state]||x.state||"Desconocido");
   const state=$("jobState");state.textContent=statusText;state.className="state"+(x.state==="printing"||x.state==="completed"?" good":x.state==="error"?" bad":"");
   $("fileName").textContent=x.filename;
   $("progress").textContent=x.progress===null?"—":Math.round(x.progress*100)+" %";
@@ -87,13 +88,14 @@ function display(raw,sampledAt=Date.now()){
   $("speed").textContent=x.speed===null?"—":Math.round(x.speed)+" %";
   $("nozzle").textContent=formatTemp(x.nozzle);$("nozzleTarget").textContent=formatTemp(x.nozzleTarget);
   $("bed").textContent=formatTemp(x.bed);$("bedTarget").textContent=formatTemp(x.bedTarget);
-  $("fan").textContent="Ventilador "+(x.fan===null?"—":Math.round(x.fan)+" %");
-  $("firmware").textContent="Firmware "+(mode==="demo"?"simulado":x.firmware||"—");
-  $("updated").textContent=(mode==="demo"?"Simulación":"Última lectura")+" · "+new Date(staleAt).toLocaleTimeString("es-ES");
+  $("fan").textContent=L.t("Ventilador ")+(x.fan===null?"—":Math.round(x.fan)+" %");
+  $("firmware").textContent="Firmware "+(mode==="demo"?L.t("simulado"):x.firmware||"—");
+  $("updated").textContent=(mode==="demo"?L.t("Simulación"):L.t("Última lectura"))+" · "+new Date(staleAt).toLocaleTimeString(L.locale());
   renderSlots(x.slots);if(mode==="demo")addPoint(x);drawChart();
-  if(mode==="demo")setConnection("demo","Simulación","Demostración: datos ficticios. El monitor real sigue separado y no usa estos datos.","warning");
-  else if(x.state==="error"||(x.error&&!["0","0000","E0000"].includes(x.error)))setConnection("online","Conectada","Aviso de la impresora: "+(x.error||"estado de error")+". Consulta su pantalla.","error");
-  else setConnection("online","Conectada","Monitorización local · activa en segundo plano");
+  if(mode==="demo")setConnection("demo",L.t("Simulación"),L.t("Demostración: datos ficticios. El monitor real sigue separado y no usa estos datos."),"warning");
+  else if(x.state==="error"||(x.error&&!["0","0000","E0000"].includes(x.error)))setConnection("online",L.t("Conectada"),L.t("Aviso de la impresora: ")+(x.error||L.t("estado de error"))+L.t(". Consulta su pantalla."),"error");
+  else setConnection("online",L.t("Conectada"),L.t("Monitorización local · activa en segundo plano"));
+  if(typeof refreshInstruments==="function")refreshInstruments(raw,x,sampledAt);
 }
 function drawChart(){
   const c=$("chart");const rect=c.getBoundingClientRect();const w=rect.width,h=rect.height;
@@ -108,7 +110,7 @@ function drawChart(){
   for(let i=0;i<=3;i++){
     const y=top+plotH*(1-i/3);g.beginPath();g.moveTo(l,y);g.lineTo(w-r,y);g.stroke();g.textAlign="right";g.fillText(Math.round(ymax*i/3)+"°",l-5,y);
   }
-  g.textAlign="left";g.fillText("−15 min",l,h-8);g.textAlign="center";g.fillText("−7,5 min",l+plotW/2,h-8);g.textAlign="right";g.fillText("Ahora",w-r,h-8);
+  g.textAlign="left";g.fillText("−15 min",l,h-8);g.textAlign="center";g.fillText(L.t("−7,5 min"),l+plotW/2,h-8);g.textAlign="right";g.fillText(L.t("Ahora"),w-r,h-8);
   const xx=p=>l+(p.t-start)/WINDOW_MS*plotW,yy=v=>top+plotH*(1-v/ymax);
   for(const [key,color] of [["n","#ffc37f"],["b","#85c9ff"]]){
     g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2;let prev=null;
@@ -120,7 +122,7 @@ function drawChart(){
     const p=points[points.length-1];if(p&&p[key]!==null){g.beginPath();g.arc(xx(p),yy(p[key]),2.8,0,Math.PI*2);g.fill();}
   }
   const n=points.filter(p=>p.n!==null||p.b!==null).length;
-  $("graphNote").textContent=n?n+" lecturas en los últimos 15 min":"Esperando las primeras lecturas";
+  $("graphNote").textContent=n?n+L.t(" lecturas en los últimos 15 min"):L.t("Esperando las primeras lecturas");
 }
 function stop(){if(timer!==null){clearTimeout(timer);timer=null;}}
 function resetData(){history=[];last=null;staleAt=0;controlBusy=false;controlMessage="";controlLevel="";localControlError="";localControlUntil=0;renderEmpty();}
@@ -147,48 +149,48 @@ function poll(){
   if(!visible||mode==="none")return;
   if(mode==="demo"){display(makeDemo(demoTick++));refreshControls();schedule(3000);return;}
   try{applySnapshot(JSON.parse(native.getSnapshot()));}
-  catch(_){showError("No se pudo leer el estado del monitor.");}
+  catch(_){showError(L.t("No se pudo leer el estado del monitor."));}
   if($("jobHistory").open)renderHistory();
   schedule(1500);
 }
 function applySnapshot(s){
-  if(!s||typeof s!=="object")throw new Error("Respuesta vacía");
+  if(!s||typeof s!=="object")throw new Error(L.t("Respuesta vacía"));
   history=cleanHistory(s.history);
   staleAt=Number.isFinite(s.lastGoodAt)?s.lastGoodAt:0;
   monitorRunning=s.running===true;
   controlBusy=s.controlBusy===true;controlMessage=typeof s.controlMessage==="string"?s.controlMessage:"";controlLevel=typeof s.controlLevel==="string"?s.controlLevel:"";
   if(localControlError&&Date.now()<localControlUntil&&!controlBusy){controlMessage=localControlError;controlLevel="error";}
   $("monitorButton").hidden=false;
-  $("monitorButton").textContent=monitorRunning?"Detener monitor":"Iniciar monitor";
+  $("monitorButton").textContent=monitorRunning?L.t("Detener monitor"):L.t("Iniciar monitor");
   if(freshSnapshot(s)){liveRaw=s.latest;liveSampledAt=s.sampledAt;display(s.latest,s.sampledAt);refreshControls();return;}
   last=null;renderEmpty();
-  if(staleAt>0)$("updated").textContent="Última lectura · "+new Date(staleAt).toLocaleTimeString("es-ES");
+  if(staleAt>0)$("updated").textContent=L.t("Última lectura · ")+new Date(staleAt).toLocaleTimeString(L.locale());
   if(s.error){showError(s.error,monitorRunning);return;}
   if(s.enabled===false){
-    setConnection("","Monitor detenido","Monitor detenido. Pulsa Iniciar monitor para volver a registrar temperaturas.","warning");
+    setConnection("",L.t("Monitor detenido"),L.t("Monitor detenido. Pulsa Iniciar monitor para volver a registrar temperaturas."),"warning");
   }else if(monitorRunning){
-    setConnection("","Conectando","Esperando una lectura reciente de la impresora…");
+    setConnection("",L.t("Conectando"),L.t("Esperando una lectura reciente de la impresora…"));
   }else{
-    setConnection("","Monitor inactivo","Inicia el monitor para registrar temperaturas también en segundo plano.","warning");
+    setConnection("",L.t("Monitor inactivo"),L.t("Inicia el monitor para registrar temperaturas también en segundo plano."),"warning");
   }
 }
 function showError(msg,retrying=false){
   last=null;renderEmpty();
-  if(staleAt>0)$("updated").textContent="Última lectura · "+new Date(staleAt).toLocaleTimeString("es-ES");
-  setConnection("offline","Sin conexión",msg+(retrying?" Reintentando…":""),"error");
+  if(staleAt>0)$("updated").textContent=L.t("Última lectura · ")+new Date(staleAt).toLocaleTimeString(L.locale());
+  setConnection("offline",L.t("Sin conexión"),L.nativeText(msg)+(retrying?L.t(" Reintentando…"):""),"error");
 }
 function live(){
-  stop();resetData();mode="live";$("monitorButton").hidden=false;$("demoButton").textContent="Demostración";poll();
+  stop();resetData();mode="live";$("monitorButton").hidden=false;$("demoButton").textContent=L.t("Demostración");poll();
 }
 function startDemo(){
   stop();resetData();mode="demo";$("monitorButton").hidden=true;demoTick=0;
   const now=Date.now();
   for(let i=40;i>=1;i--){const t=40-i;history.push({t:now-i*12000,n:220+2*Math.sin(t/3),b:60+.75*Math.sin(t/5)});}
-  $("demoButton").textContent=native?"Salir de demo":"Reiniciar demo";poll();
+  $("demoButton").textContent=native?L.t("Salir de demo"):L.t("Reiniciar demo");poll();
 }
 function goNone(){
-  stop();mode="none";resetData();$("monitorButton").hidden=true;$("demoButton").textContent="Demostración";
-  setConnection("","Sin configurar","Configura la conexión a tu impresora o explora la demostración.");
+  stop();mode="none";resetData();$("monitorButton").hidden=true;$("demoButton").textContent=L.t("Demostración");
+  setConnection("",L.t("Sin configurar"),L.t("Configura la conexión a tu impresora o explora la demostración."));
 }
 if(typeof window!=="undefined")window.panelVisibility=function(active){
   visible=!!active;if(typeof workshopVisibility==="function")workshopVisibility(visible);if(!visible){stop();return;}
@@ -199,7 +201,7 @@ function openSettings(){
   if(!native)return;
   try{config=JSON.parse(native.getConfig());}catch(_){config={};}
   $("ip").value=config.ip||"";$("serial").value=config.serial||"";$("pin").value=config.pin||"";
-  $("pin").type="password";$("showPin").textContent="Ver";$("awake").checked=config.awake!==false;$("alerts").checked=config.alerts!==false;
+  $("pin").type="password";$("showPin").textContent=L.t("Ver");$("awake").checked=config.awake!==false;$("alerts").checked=config.alerts!==false;
   $("formError").textContent="";$("settings").showModal();
 }
 const controlLabels={PAUSE:"Pausar la impresión",RESUME:"Reanudar la impresión",CANCEL:"Cancelar la impresión",PLA:"Precalentar PLA (extrusor 210 °C y cama 50 °C)",PETG:"Precalentar PETG (extrusor 235 °C y cama 60 °C)",TPU:"Precalentar TPU (extrusor 230 °C y cama 40 °C)",COOL:"Apagar los calentadores"};
@@ -222,54 +224,54 @@ function refreshControls(){
   if(typeof document==="undefined"||!$("controlsButton"))return;
   $("controlsButton").disabled=!native||mode==="none"||mode==="demo";
   const ready=!!(native&&mode==="live"&&liveRaw&&Date.now()-liveSampledAt<=15000);
-  $("controlDevice").textContent=ready?(statusNames[String(liveRaw.status).toLowerCase()]||"Estado desconocido")+(liveRaw.printFileName?" · "+liveRaw.printFileName:""):"Sin lectura reciente · acciones bloqueadas";
+  $("controlDevice").textContent=ready?(L.t(statusNames[String(liveRaw.status).toLowerCase()]||"Estado desconocido"))+(liveRaw.printFileName?" · "+liveRaw.printFileName:""):L.t("Sin lectura reciente · acciones bloqueadas");
   for(const btn of document.querySelectorAll("[data-command]"))btn.disabled=!ready||controlBusy||!commandAllowed(btn.dataset.command,liveRaw);
   if($("currentSpeed"))$("currentSpeed").textContent=ready&&numeric(liveRaw,"printSpeedAdjust")!==null?numeric(liveRaw,"printSpeedAdjust")+" %":"—";
   if($("currentFan"))$("currentFan").textContent=ready&&numeric(liveRaw,"coolingFanSpeed")!==null?numeric(liveRaw,"coolingFanSpeed")+" %":"—";
   if(typeof updatePresetLabels==="function")updatePresetLabels();
   const el=$("controlStatus");
-  el.textContent=controlMessage||(ready?"Selecciona una acción.":"Conecta el monitor para habilitar las acciones.");
+  el.textContent=L.nativeText(controlMessage)||(ready?L.t("Selecciona una acción."):L.t("Conecta el monitor para habilitar las acciones."));
   el.className="control-status "+(["pending","success","error"].includes(controlLevel)?controlLevel:"");
 }
 function sendCommand(a){
   if(!native||mode!=="live"||controlBusy||!liveRaw||Date.now()-liveSampledAt>15000||!commandAllowed(a,liveRaw))return;
   const raw=liveRaw,shownAt=liveSampledAt,name=typeof raw.printFileName==="string"?raw.printFileName.trim():"",elapsed=numeric(raw,"printDuration");
-  let actual=a,label=controlLabels[a];
+  let actual=a,label=L.t(controlLabels[a]);
   if(a==="SPEED"||a==="FAN"){
     const input=$(a==="SPEED"?"speedInput":"fanInput"),v=Number(input.value);
     if(!input.value||!input.checkValidity()||!Number.isInteger(v)){input.reportValidity();return;}
-    actual=a+":"+v;label=(a==="SPEED"?"Ajustar velocidad":"Ajustar ventilador de capa")+" a "+v+" %";
+    actual=a+":"+v;label=(a==="SPEED"?L.t("Ajustar velocidad"):L.t("Ajustar ventilador de capa"))+L.t(" a ")+v+" %";
   }else if(["PLA","PETG","TPU"].includes(a)&&typeof activeProfile==="function"){
-    const p=activeProfile(a);actual=a+":"+p.n+":"+p.b;label="Precalentar "+a+" (extrusor "+p.n+" °C y cama "+p.b+" °C)";
+    const p=activeProfile(a);actual=a+":"+p.n+":"+p.b;label=L.t("Precalentar ")+a+L.t(" (extrusor ")+p.n+L.t(" °C y cama ")+p.b+" °C)";
   }
   let prompt=label+"?";
-  if(["PAUSE","RESUME","CANCEL","SPEED","FAN"].includes(a))prompt+="\nTrabajo: "+name+(a==="CANCEL"?"\nLa impresión se perderá.":"");
-  else if(a!=="COOL")prompt+="\nComprueba las temperaturas de tu filamento y permanece junto a la impresora. Apaga los calentadores cuando termines.";
+  if(["PAUSE","RESUME","CANCEL","SPEED","FAN"].includes(a))prompt+=("\n"+L.t("Trabajo: "))+name+(a==="CANCEL"?("\n"+L.t("La impresión se perderá.")):"");
+  else if(a!=="COOL")prompt+=("\n"+L.t("Comprueba las temperaturas de tu filamento y permanece junto a la impresora. Apaga los calentadores cuando termines."));
   if(!confirm(prompt))return;
   try{
     const error=native.sendControl(actual,name,elapsed===null?-1:elapsed,shownAt);
     if(error){localControlError=controlMessage=error;localControlUntil=Date.now()+10000;controlLevel="error";refreshControls();}
-    else{localControlError="";localControlUntil=0;controlBusy=true;controlMessage="Comprobando estado y enviando orden…";controlLevel="pending";refreshControls();poll();}
-  }catch(_){localControlError=controlMessage="No se pudo confirmar la solicitud. Comprueba el estado de la impresora.";localControlUntil=Date.now()+10000;controlLevel="error";refreshControls();}
+    else{localControlError="";localControlUntil=0;controlBusy=true;controlMessage=L.t("Comprobando estado y enviando orden…");controlLevel="pending";refreshControls();poll();}
+  }catch(_){localControlError=controlMessage=L.t("No se pudo confirmar la solicitud. Comprueba el estado de la impresora.");localControlUntil=Date.now()+10000;controlLevel="error";refreshControls();}
 }
 function renderHistory(){
   let items=[];
   if(native&&mode!=="demo")try{items=JSON.parse(native.getJobHistory());}catch(_){}
   if(!Array.isArray(items))items=[];
-  const signature=mode+JSON.stringify(items);if(signature===historySignature)return;historySignature=signature;
+  const signature=L.get()+mode+JSON.stringify(items);if(signature===historySignature)return;historySignature=signature;
   const doc=document,container=$("historyRows");container.replaceChildren();
   $("statDone").textContent=items.filter(x=>x&&x.outcome==="completed").length;
   $("statCanceled").textContent=items.filter(x=>x&&x.outcome==="canceled").length;
   $("statUnknown").textContent=items.filter(x=>x&&x.outcome==="unknown").length;
-  if(!items.length){const empty=doc.createElement("div");empty.className="history-empty";empty.textContent=mode==="demo"?"El modo demostración no registra trabajos reales.":"Aún no se han registrado trabajos finalizados.";container.append(empty);return;}
+  if(!items.length){const empty=doc.createElement("div");empty.className="history-empty";empty.textContent=mode==="demo"?L.t("El modo demostración no registra trabajos reales."):L.t("Aún no se han registrado trabajos finalizados.");container.append(empty);return;}
   for(const item of items.slice(0,200)){
     if(!item||typeof item!=="object")continue;
     const div=doc.createElement("div"),name=doc.createElement("strong"),status=doc.createElement("span"),date=doc.createElement("small"),duration=doc.createElement("small");
-    div.className="history-item";name.textContent=item.name||"Archivo no informado";
+    div.className="history-item";name.textContent=item.name||L.t("Archivo no informado");
     const outcome=["completed","canceled"].includes(item.outcome)?item.outcome:"unknown";
-    status.className="outcome "+outcome;status.textContent=outcome==="completed"?"Finalizada":outcome==="canceled"?"Cancelada":"Sin confirmar";
-    date.textContent=Number.isFinite(item.endedAt)?new Date(item.endedAt).toLocaleString("es-ES"):"Fecha no informada";
-    duration.textContent=numeric(item,"elapsed")===null?"Duración —":fmtDuration(numeric(item,"elapsed"));
+    status.className="outcome "+outcome;status.textContent=outcome==="completed"?L.t("Finalizada"):outcome==="canceled"?L.t("Cancelada"):L.t("Sin confirmar");
+    date.textContent=Number.isFinite(item.endedAt)?new Date(item.endedAt).toLocaleString(L.locale()):L.t("Fecha no informada");
+    duration.textContent=numeric(item,"elapsed")===null?L.t("Duración —"):fmtDuration(numeric(item,"elapsed"));
     div.append(name,status,date,duration);container.append(div);
   }
 }
@@ -285,25 +287,30 @@ function init(){
   for(const btn of document.querySelectorAll("[data-command]"))btn.addEventListener("click",()=>sendCommand(btn.dataset.command));
   $("historyButton").addEventListener("click",()=>{renderHistory();$("jobHistory").showModal();});
   $("closeHistory").addEventListener("click",()=>$("jobHistory").close());
-  $("monitorButton").addEventListener("click",()=>{if(mode==="live"&&native){try{native.setMonitoring(!monitorRunning);poll();}catch(_){showError("No se pudo cambiar el estado del monitor.");}}});
+  $("monitorButton").addEventListener("click",()=>{if(mode==="live"&&native){try{native.setMonitoring(!monitorRunning);poll();}catch(_){showError(L.t("No se pudo cambiar el estado del monitor."));}}});
   $("closeSettings").addEventListener("click",()=>$("settings").close());
-  $("showPin").addEventListener("click",()=>{const p=$("pin");p.type=p.type==="password"?"text":"password";$("showPin").textContent=p.type==="password"?"Ver":"Ocultar";});
+  $("showPin").addEventListener("click",()=>{const p=$("pin");p.type=p.type==="password"?"text":"password";$("showPin").textContent=p.type==="password"?L.t("Ver"):L.t("Ocultar");});
   $("configForm").addEventListener("submit",e=>{
     e.preventDefault();if(!native)return;
     const ip=$("ip").value.trim(),serial=$("serial").value.trim(),pin=$("pin").value.trim(),awake=$("awake").checked,alerts=$("alerts").checked;
-    let err;try{err=native.saveConfig(ip,serial,pin,awake,alerts);}catch(_){err="No se pudo guardar la configuración.";}
-    if(err){$("formError").textContent=err;return;}
-    config={ip,serial,pin,awake,alerts};if(typeof loadWorkshop==="function")loadWorkshop();$("pin").value="";$("settings").close();live();
+    let err;try{err=native.saveConfig(ip,serial,pin,awake,alerts);}catch(_){err=L.t("No se pudo guardar la configuración.");}
+    if(err){$("formError").textContent=L.nativeText(err);return;}
+    config={ip,serial,pin,awake,alerts};if(typeof resetFilamentCheck==="function")resetFilamentCheck();if(typeof loadWorkshop==="function")loadWorkshop();$("pin").value="";$("settings").close();live();
   });
-  $("forgetConfig").addEventListener("click",()=>{if(!native)return;if(!confirm("¿Eliminar de esta tablet la IP, número de serie y PIN guardados?"))return;native.forgetConfig();config={};if(typeof loadWorkshop==="function")loadWorkshop();$("pin").value="";$("settings").close();goNone();});
+  $("forgetConfig").addEventListener("click",()=>{if(!native)return;if(!confirm(L.t("¿Eliminar de esta tablet la IP, número de serie y PIN guardados?")))return;native.forgetConfig();config={};if(typeof resetFilamentCheck==="function")resetFilamentCheck();if(typeof loadWorkshop==="function")loadWorkshop();$("pin").value="";$("settings").close();goNone();});
   $("demoButton").addEventListener("click",()=>{if(mode==="demo"&&native){if(config.ip&&config.serial&&config.pin)live();else goNone();}else startDemo();});
   window.addEventListener("resize",drawChart);
+  window.addEventListener("ad5xlang",()=>{
+    if(mode==="none")goNone();else poll();
+    if($("jobHistory").open)renderHistory();
+    if(!native){$("settingsButton").title=L.t("La conexión real solo funciona dentro de la aplicación Android");$("subtitle").textContent=L.t("Vista previa en navegador · solo simulación");}
+  });
   if(native){
     try{config=JSON.parse(native.getConfig());}catch(_){config={};}
     if(config.ip&&config.serial&&config.pin)live();else goNone();
   }else{
-    $("settingsButton").disabled=true;$("settingsButton").title="La conexión real solo funciona dentro de la aplicación Android";
-    $("subtitle").textContent="Vista previa en navegador · solo simulación";startDemo();
+    $("settingsButton").disabled=true;$("settingsButton").title=L.t("La conexión real solo funciona dentro de la aplicación Android");
+    $("subtitle").textContent=L.t("Vista previa en navegador · solo simulación");startDemo();
   }
 }
 if(typeof window!=="undefined")document.addEventListener("DOMContentLoaded",init);

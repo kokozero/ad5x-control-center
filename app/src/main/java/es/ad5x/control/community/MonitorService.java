@@ -39,19 +39,31 @@ public final class MonitorService extends Service {
     private volatile boolean destroyed=false;
     private SharedPreferences prefs;
 
+    private boolean english(){return "en".equals(prefs.getString("uiLanguage","es"));}
+    private String tr(String es,String en){return english()?en:es;}
+    static void refreshLanguage(){
+        MonitorService svc=instance;
+        if(svc==null||svc.destroyed||!MonitorState.isRunning())return;
+        try{
+            NotificationManager nm=svc.getSystemService(NotificationManager.class);
+            if(nm!=null){svc.createChannels(nm);nm.notify(NOTICE,svc.notification());}
+        }catch(RuntimeException ignored){}
+    }
     @Override public void onCreate(){
         super.onCreate();
         prefs=getSharedPreferences("local_printer",MODE_PRIVATE);
         jobs=getSharedPreferences("ad5x_jobs",MODE_PRIVATE);
         instance=this;
         NotificationManager nm=getSystemService(NotificationManager.class);
-        NotificationChannel channel=new NotificationChannel(CHANNEL,"Monitor AD5X",NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("Mantiene visible la supervisión local de la impresora 3D.");
-        if(nm!=null){nm.createNotificationChannel(channel);
-            NotificationChannel alerts=new NotificationChannel(ALERT_CHANNEL,"Avisos de impresión AD5X",NotificationManager.IMPORTANCE_DEFAULT);
-            alerts.setDescription("Finalización, cancelación, errores y desconexión durante una impresión.");
-            nm.createNotificationChannel(alerts);
-        }
+        if(nm!=null)createChannels(nm);
+    }
+    private void createChannels(NotificationManager nm){
+        NotificationChannel channel=new NotificationChannel(CHANNEL,tr("Monitor AD5X","AD5X monitor"),NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription(tr("Mantiene visible la supervisión local de la impresora 3D.","Keeps local printer monitoring visible."));
+        nm.createNotificationChannel(channel);
+        NotificationChannel alerts=new NotificationChannel(ALERT_CHANNEL,tr("Avisos de impresión AD5X","AD5X print alerts"),NotificationManager.IMPORTANCE_DEFAULT);
+        alerts.setDescription(tr("Finalización, cancelación, errores y desconexión durante una impresión.","Completion, cancellation, errors and lost connection during a print."));
+        nm.createNotificationChannel(alerts);
     }
     private Notification notification(){
         Intent open=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -60,12 +72,12 @@ public final class MonitorService extends Service {
         PendingIntent stopPending=PendingIntent.getService(this,51,stop,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this,CHANNEL)
             .setSmallIcon(R.drawable.ic_monitor)
-            .setContentTitle("AD5X · Monitorización activa")
-            .setContentText("Registrando temperaturas en segundo plano.")
+            .setContentTitle(tr("AD5X · Monitorización activa","AD5X · Monitoring active"))
+            .setContentText(tr("Registrando temperaturas en segundo plano.","Recording temperatures in the background."))
             .setContentIntent(openPending).setOngoing(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .addAction(new Notification.Action.Builder(null,"Detener monitor",stopPending).build())
+            .addAction(new Notification.Action.Builder(null,tr("Detener monitor","Stop monitor"),stopPending).build())
             .build();
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId){
@@ -149,7 +161,7 @@ public final class MonitorService extends Service {
         if(prefs.getBoolean("alertsEnabled",true)&&MonitorState.isCurrent(id)){
             for(JobTracker.Alert alert:alerts)notifyAlert(alert);
             if(WorkshopStore.remind(this,k,t.observedSeconds()))
-                notifyAlert(new JobTracker.Alert("AD5X · Mantenimiento","Se ha alcanzado el intervalo configurado. Consulta Taller → Mantenimiento."));
+                notifyAlert(new JobTracker.Alert("AD5X · Mantenimiento","Se ha alcanzado el intervalo configurado. Consulta Taller → Mantenimiento.","AD5X · Maintenance","The configured interval has been reached. See Workshop → Maintenance."));
         }
     }
     private void notifyAlert(JobTracker.Alert alert){
@@ -158,8 +170,8 @@ public final class MonitorService extends Service {
             if(nm==null||!nm.areNotificationsEnabled())return;
             PendingIntent open=PendingIntent.getActivity(this,50,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
             Notification n=new Notification.Builder(this,ALERT_CHANNEL)
-                .setSmallIcon(R.drawable.ic_monitor).setContentTitle(alert.title)
-                .setContentText(alert.message).setStyle(new Notification.BigTextStyle().bigText(alert.message))
+                .setSmallIcon(R.drawable.ic_monitor).setContentTitle(english()?alert.titleEn:alert.title)
+                .setContentText(english()?alert.messageEn:alert.message).setStyle(new Notification.BigTextStyle().bigText(english()?alert.messageEn:alert.message))
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(true).build();
             nm.notify(alertId++,n);
             if(alertId>=200)alertId=100;

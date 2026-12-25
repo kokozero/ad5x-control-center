@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-ce.1 — community release candidate
+
+- Persistent Spanish/English interface selector, including monitor and job notifications.
+- Persistent large instrument view without exposed print controls.
+- Estimated finish time based on fresh active-print readings; hidden while paused or unavailable.
+- Visual filament-stock advisory, plus a manual per-IFS-slot planned grams check in Workshop. No automatic pause, deduction or sensor measurement.
+- Compact dashboard layout, localisation and instrument tests; refreshed documentation.
+- Same official Community Edition package and signing certificate; physical update and firmware validation remain pending.
+
 ## 0.4.0-ce.1 — 2026-12-25 (initial community release candidate)
 
 - Separate Android application ID and release signature, with blank connection settings.

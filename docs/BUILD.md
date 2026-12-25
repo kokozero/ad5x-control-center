@@ -13,7 +13,7 @@ Debug is signed by the standard local SDK debug key; outputs are in `app/build/o
 
 ## Direct build (Linux / Bash)
 
-The first Community Edition APK is built directly from the same Java and asset sources with Android SDK tools and the Eclipse Compiler for Java. Obtain these tools separately. No third-party tool binary is distributed here.
+The Community Edition APK is built directly from the same Java and asset sources with Android SDK tools and the Eclipse Compiler for Java. Obtain these tools separately. No third-party tool binary is distributed here.
 
 ```sh
 export ANDROID_SDK_ROOT=/path/to/android-sdk
@@ -30,6 +30,7 @@ Node.js (18+ recommended):
 ```sh
 node tests/panel.test.js
 node tests/workshop.test.js
+node tests/instruments.test.js
 ```
 
 Standalone JVM tests use a JDK, ECJ, Android API 34 android.jar, and a standalone `org.json` jar (not Android's host stubs). Obtain the JSON-java library separately from Maven Central.
@@ -41,7 +42,7 @@ export JSON_TEST_JAR=/path/to/json.jar
 bash scripts/test-jvm.sh
 ```
 
-Browser demo: open `app/src/main/assets/index.html`. For the mock bridge integration test, copy assets to a temporary directory, copy `tests/native-mock.js` and `tests/workshop-browser-mock.js` to it, insert the first script before panel.js and the second after workshop.js in the copied HTML. Open it with a Chromium browser; successful execution adds `data-workshop-test="PASS"` to the body. These tests use simulated credentials and never communicate with a printer.
+Browser demo: open `app/src/main/assets/index.html`. For the mock bridge integration test, copy assets to a temporary directory, copy `tests/native-mock.js` and `tests/workshop-browser-mock.js` to it, insert the first script before panel.js and the second after instruments.js in the copied HTML. Open it with a Chromium browser; successful execution adds `data-workshop-test="PASS"` to the body. For the additional language, ETA, stock and large-view integration test, use `tests/instruments-browser-mock.js` instead of `tests/workshop-browser-mock.js`. It sets `data-v05-test="PASS"` on successful completion. These tests use simulated credentials and never communicate with a printer.
 
 ## Sign a personal fork
 

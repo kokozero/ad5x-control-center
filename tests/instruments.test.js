@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const assert=require("node:assert/strict");
+const {finishEstimate,finishLabel,autoFilament,checkPlan,loadedSlots}=require("../app/src/main/assets/instruments.js");
+const I=require("../app/src/main/assets/i18n.js");
+const t=Date.now();
+const raw={status:"printing",printFileName:"Example.3mf",estimatedTime:3600,estimatedRightWeight:150,
+ matlStationInfo:{slotInfos:[{slotId:1,hasFilament:true},{slotId:2,hasFilament:true},{slotId:3,hasFilament:false},{slotId:4,hasFilament:false}]}};
+assert.equal(finishEstimate(raw,t,t),t+3600000);
+assert.equal(finishEstimate(raw,t,t+10000),t+3600000);
+assert.equal(finishEstimate(raw,t,t+16000),null);
+assert.equal(finishEstimate({...raw,status:"pause"},t,t),null);
+assert.equal(finishEstimate({...raw,estimatedTime:0},t,t),null);
+assert.equal(finishEstimate({...raw,printFileName:""},t,t),null);
+assert.equal(finishEstimate({...raw,estimatedTime:" "},t,t),null);
+assert.notEqual(finishLabel(t+3600000,t),"—");
+const spools=[{slot:1,g:30},{slot:2,g:100},{slot:0,g:1000}];
+assert.deepEqual(loadedSlots(raw),[1,2]);
+assert.equal(autoFilament(raw,spools,t,t).status,"low");
+assert.equal(autoFilament(raw,[{slot:1,g:1000}],t,t).status,"incomplete");
+assert.equal(autoFilament(raw,[{slot:1,g:100},{slot:2,g:100}],t,t).status,"total");
+assert.equal(autoFilament({...raw,matlStationInfo:{slotInfos:[{slotId:1,hasFilament:true}]}},spools,t,t).status,"unknown");
+assert.equal(autoFilament(raw,spools,t,t+16000).status,"idle");
+assert.equal(autoFilament({...raw,estimatedRightWeight:null},spools,t,t).status,"noestimate");
+assert.equal(checkPlan([40,"","",""],spools).status,"low");
+assert.equal(checkPlan([30,99,"",""],spools).status,"ok");
+assert.equal(checkPlan(["","",10,""],spools).status,"unknown");
+assert.equal(checkPlan(["","","",""],spools).status,"empty");
+assert.equal(checkPlan([-1,"","",""],spools).status,"invalid");
+I.set("en",false);assert.equal(I.t("Controles"),"Controls");assert.equal(I.nativeText("Respuesta HTTP 503. Comprueba la red local y el firmware."),"HTTP response 503. Check local network and firmware.");
+assert.equal(I.nativeText("Precalentar PETG · confirmado por lectura de estado."),"Preheat PETG · confirmed by state reading.");
+assert.equal(I.nativeText("El panel dejó de estar visible o la orden caducó. No se envió."),"Panel hidden or command expired. Not sent.");
+I.set("es",false);
+console.log("ETA, stale/paused/missing data, slot checks, inventory deficit, manual plan and language: OK");

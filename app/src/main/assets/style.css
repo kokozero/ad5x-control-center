@@ -43,3 +43,58 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:600px){[data-pane="stats"] .tool-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .about-link{font-size:11px;min-height:26px;padding:3px 7px;line-height:1.2;color:var(--muted);border:1px solid var(--stroke);border-radius:5px}
 #aboutDialog p{font-size:14px;line-height:1.5}#aboutDialog summary{cursor:pointer;color:var(--mint);padding:10px 0;font-weight:650;font-size:14px}.license-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;background:#111e27;border:1px solid var(--stroke);border-radius:8px;padding:12px;font-size:12px;color:#d4e0e8}
+
+/* CE 0.5: compact normal view and distance-readable instrument panel */
+.language-switch{white-space:nowrap;min-width:65px;font-size:12px}
+.eta-line{font-size:11px;color:var(--muted);max-width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;align-items:baseline}
+.eta-line b{color:var(--mint);font-size:13px;font-variant-numeric:tabular-nums}
+.filament-status{width:100%;text-align:left;min-height:31px;font-size:12px;padding:5px 9px;margin-top:8px;color:var(--muted);background:#15232d;border-color:var(--stroke);overflow-wrap:anywhere}
+.filament-status.warning,.check-summary.warning{border-color:#957042;color:var(--warning);background:#352c21}
+.instrument-view{display:grid;grid-template-columns:1.04fr 1fr;gap:12px;flex:1;min-height:0}
+.instrument-progress{display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-width:0}
+.instrument-progress .section-head h2{font-size:20px}.instrument-progress .file{font-size:16px}
+.big-progress{display:block;color:var(--mint);font-size:clamp(68px,12vw,140px);font-weight:760;letter-spacing:-.06em;line-height:1.02;font-variant-numeric:tabular-nums}
+.instrument-progress .track{height:13px;margin:6px 0}
+.instrument-sub{display:flex;flex-direction:column;gap:4px}
+.instrument-sub label,.instrument-eta label,.instrument-stock label{color:var(--muted);font-size:14px}
+.instrument-sub strong,.instrument-eta strong{font-size:clamp(30px,5.6vw,64px);line-height:1.1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.instrument-detail{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}.instrument-detail strong{color:var(--txt);font-size:15px}
+.instrument-right{display:flex;flex-direction:column;gap:10px;min-height:0}
+.instrument-eta{display:flex;flex-direction:column;gap:5px;flex:1;justify-content:center}
+.instrument-eta strong{color:var(--mint);overflow-wrap:anywhere}
+.instrument-eta small,.instrument-stock small{font-size:12px;color:var(--muted)}
+.instrument-temperatures{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.instrument-temperatures .temp strong{font-size:clamp(32px,5vw,55px)}
+.instrument-stock{display:flex;flex-direction:column;gap:4px}
+.instrument-stock strong{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.instrument-stock.warning{background:#352c21;border-color:#957042;color:var(--warning)}
+.instrument-stock.warning small{color:var(--warning)}
+.instruments #controlsButton,.instruments #historyButton,.instruments #workshopButton,.instruments #monitorButton,.instruments #settingsButton,.instruments #demoButton{display:none!important}
+.instruments #instrumentButton{background:var(--mint);color:#103328;border-color:var(--mint)}
+.check-summary{border:1px solid var(--stroke);background:#15232d;border-radius:8px;padding:10px;color:var(--muted);font-size:13px}
+.filament-check-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.check-slot{padding:10px;background:#15232d;border:1px solid var(--stroke);border-radius:8px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.check-slot small{color:var(--muted);font-size:12px;overflow-wrap:anywhere;min-height:30px}
+.check-slot label{font-size:12px;color:var(--muted)}
+.check-slot input{margin-top:5px;width:100%;padding:7px}
+.check-slot-result{font-size:13px;color:var(--muted);min-height:18px}.check-slot-result.ok{color:var(--mint)}.check-slot-result.low{color:var(--warning)}
+[data-pane="check"] .control-status{margin:8px 0}
+@media(min-width:601px) and (max-height:650px){.instrument-view{gap:8px}.instrument-right,.instrument-temperatures{gap:8px}.instrument-progress{gap:6px}.instrument-stock strong{font-size:17px}.instrument-stock small{font-size:11px}.instrument-progress .section-head{margin:0}.instrument-eta strong{font-size:clamp(26px,4.7vw,50px)}.big-progress{font-size:clamp(64px,11vw,120px)}.filament-status{margin-top:5px;padding:4px 7px;min-height:27px}.eta-line{font-size:10px}.eta-line b{font-size:12px}.material .section-head{margin-bottom:5px}.material .slot{padding:5px 4px;gap:2px}.material .spool{width:37px;height:37px}.workshop-dialog .tabs button{padding:7px 8px;min-height:35px}}
+@media(max-width:600px){.instrument-view{grid-template-columns:1fr}.big-progress{font-size:100px}.instrument-progress{min-height:290px}.instrument-eta{min-height:120px}.filament-check-grid{grid-template-columns:1fr 1fr}.instrument-detail{font-size:12px}.instrument-eta strong{font-size:40px}}
+/* Grow safely when text or system font size needs more space; never cover cards with the footer. */
+@media(min-width:601px) and (min-height:500px){
+  body:not(.instruments){height:auto;min-height:100vh}
+  body:not(.instruments) .dashboard{flex:1 0 auto;min-height:0}
+}
+@media(min-width:601px) and (max-height:650px){
+  .dashboard .job,.dashboard .material{padding:10px 12px}
+  .dashboard .job .section-head{margin-bottom:5px}
+  .dashboard .job-bottom{gap:6px;padding-top:6px}
+  .dashboard .job-bottom div{gap:2px}
+  .dashboard .remaining{gap:2px;padding-bottom:2px}
+  .dashboard .track{margin:6px 0 7px}
+  .dashboard .slot{padding:4px;gap:2px}
+  .dashboard .spool{width:34px;height:34px;margin-bottom:1px}
+  .dashboard .graph canvas{min-height:88px}
+}
+@media(min-width:601px) and (max-height:650px){body:not(.instruments){gap:6px;padding-bottom:5px}}
