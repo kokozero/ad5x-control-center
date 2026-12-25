@@ -26,3 +26,14 @@ document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
  document.getElementById("workshopButton").click();
  document.querySelector('[data-tab="'+tab+'"]').click();
 },150));
+
+// CE 0.6: fake preferences and release responses, never a real network request.
+let testAppearance={accent:"mint",swap:false,graph:true,slots:true}, testAutoUpdates=false, testUpdateChecks=0, testManualChecks=0, testOpenReleases=0, testUpdateStatus="idle";
+Object.assign(window.NativePanel,{
+  getAppearance:()=>JSON.stringify(testAppearance),
+  saveAppearance:(accent,swap,graph,slots)=>{testAppearance={accent,swap,graph,slots};},
+  getUpdateState:()=>JSON.stringify({enabled:testAutoUpdates,status:testUpdateStatus,busy:false,current:"v0.6.0-ce.1",tag:testUpdateStatus==="available"?"v0.7.0-ce.1":"",retryAllowed:true,checkedAt:testUpdateChecks?Date.now():0}),
+  setAutoUpdates:on=>{testAutoUpdates=on;},
+  checkUpdates:manual=>{if(!manual&&!testAutoUpdates)return false;testUpdateChecks++;if(manual)testManualChecks++;testUpdateStatus="available";return true;},
+  openReleases:()=>{testOpenReleases++;}
+});

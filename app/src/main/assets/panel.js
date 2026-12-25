@@ -193,7 +193,7 @@ function goNone(){
   setConnection("",L.t("Sin configurar"),L.t("Configura la conexión a tu impresora o explora la demostración."));
 }
 if(typeof window!=="undefined")window.panelVisibility=function(active){
-  visible=!!active;if(typeof workshopVisibility==="function")workshopVisibility(visible);if(!visible){stop();return;}
+  visible=!!active;if(typeof preferencesVisibility==="function")preferencesVisibility(visible);if(typeof workshopVisibility==="function")workshopVisibility(visible);if(!visible){stop();return;}
   if(mode!=="none")poll();
   if($("jobHistory").open)renderHistory();
 };

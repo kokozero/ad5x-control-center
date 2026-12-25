@@ -31,6 +31,7 @@ Node.js (18+ recommended):
 node tests/panel.test.js
 node tests/workshop.test.js
 node tests/instruments.test.js
+node tests/preferences.test.js
 ```
 
 Standalone JVM tests use a JDK, ECJ, Android API 34 android.jar, and a standalone `org.json` jar (not Android's host stubs). Obtain the JSON-java library separately from Maven Central.
@@ -42,7 +43,7 @@ export JSON_TEST_JAR=/path/to/json.jar
 bash scripts/test-jvm.sh
 ```
 
-Browser demo: open `app/src/main/assets/index.html`. For the mock bridge integration test, copy assets to a temporary directory, copy `tests/native-mock.js` and `tests/workshop-browser-mock.js` to it, insert the first script before panel.js and the second after instruments.js in the copied HTML. Open it with a Chromium browser; successful execution adds `data-workshop-test="PASS"` to the body. For the additional language, ETA, stock and large-view integration test, use `tests/instruments-browser-mock.js` instead of `tests/workshop-browser-mock.js`. It sets `data-v05-test="PASS"` on successful completion. These tests use simulated credentials and never communicate with a printer.
+Browser demo: open `app/src/main/assets/index.html`. For the mock bridge integration test, copy assets to a temporary directory, copy `tests/native-mock.js` and `tests/workshop-browser-mock.js` to it, insert the first script before panel.js and the second after instruments.js in the copied HTML. Open it with a Chromium browser; successful execution adds `data-workshop-test="PASS"` to the body. For the additional language, ETA, stock and large-view integration test, use `tests/instruments-browser-mock.js` instead of `tests/workshop-browser-mock.js`. It sets `data-v05-test="PASS"` on successful completion. For CE 0.6, use tests/preferences-browser-mock.js as the final script (and #dashboard in the test URL); success sets data-v06-test="PASS". It exercises appearance, update opt-in/opt-out, simulated release notifications, explicit navigation and language. The JVM suite tests release tag/asset selection and request throttling. These tests use simulated credentials and releases, never communicate with a printer or GitHub, and do not replace on-device tests.
 
 ## Sign a personal fork
 

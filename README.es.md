@@ -4,9 +4,11 @@ Español · [🇬🇧 English](README.md)
 
 **Una segunda vida para tu vieja tablet Android: conviértela en un panel de impresión 3D.**
 
-Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al reutilizar una Samsung Galaxy Tab A8. Una vez instalada no necesita ordenador, servidor en la nube, cuenta, suscripción ni conexión a Internet.
+Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al reutilizar una Samsung Galaxy Tab A8. Para monitorizar en local no necesita ordenador, servidor en la nube, cuenta, suscripción ni conexión a Internet. La consulta opcional de versiones utiliza GitHub por HTTPS.
 
 **Proyecto independiente de la comunidad. No está afiliado ni respaldado por Flashforge.**
+
+**Descubre la app en funcionamiento:** [▶ Presentación en español](https://youtu.be/AQIsibElUVw) · [▶ English overview](https://youtu.be/UGFJkInTYJ4)
 
 ![Panel de la edición comunitaria con datos simulados](docs/dashboard.png)
 
@@ -20,40 +22,36 @@ Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al re
 - Historial de hasta 200 trabajos observados y avisos de Android.
 - **Taller**: calculadora de material y electricidad, inventario manual de bobinas, estadísticas, mantenimiento configurable, perfiles PLA/PETG/TPU editables y cámara LAN opcional.
 - Comprobación de filamento: contraste orientativo del peso estimado del trabajo completo con el inventario registrado en las ranuras IFS cargadas, y comprobación manual por ranura con los gramos del laminador.
+- **Personalización:** acentos menta, azul o violeta, intercambio de las columnas y vista más despejada al ocultar detalles de gráfica o bobinas sin perder temperaturas, progreso ni avisos. Ajustes locales persistentes.
+- **Actualizaciones opcionales:** aviso de nuevas versiones dentro de la app, desactivado por defecto; consulta manual y acceso explícito a GitHub Releases. No descarga ni instala nada automáticamente.
 - Demostración con datos ficticios; no emite órdenes.
 
 Sin publicidad, analítica, telemetría en nube ni exportación a Excel.
 
+## Nuestro manifiesto
+
+- **Gratuito:** sin funciones de pago ni suscripciones.
+- **Código abierto:** cualquiera puede estudiar, adaptar y mejorar el software bajo GPL-3.0-only.
+- **Independiente:** sin publicidad, telemetría ni dependencias comerciales obligatorias. Priorizamos el funcionamiento local y la privacidad.
+- **Comunitario:** las aportaciones, ideas y necesidades reales de los usuarios guían el desarrollo.
+
+**De la comunidad, para la comunidad.**
+
 ## 🚀 Hoja de ruta — Próximas novedades
 
-¡La edición comunitaria sigue evolucionando!
+La edición comunitaria sigue evolucionando. Esto es lo que nos gustaría incorporar en próximas versiones:
 
-### Versión 0.6 — Personalización
-- Avisos opcionales de actualización.
-- Interfaz personalizable.
-- Primeras pruebas de conexión mediante VPN privada.
+- **Versión 0.6 — Personalización (candidata):** avisos opcionales de actualización dentro de la app y panel personalizable. El creador confirmó el 26/12/2026 que la monitorización funciona mediante VPN privada en su configuración; quedan por validar otros equipos y redes; consulta la [guía de pruebas experimentales](docs/VPN.md).
+- **Versión 0.7 — Monitorización remota:** consultar el progreso y las temperaturas fuera de casa, recibir avisos de estado y desconexión, ver una cámara compatible y reconectar automáticamente. Estudiar sincronización opcional autenticada y cifrada entre el panel doméstico y los dispositivos móviles del historial observado, inventario de bobinas, mantenimiento y perfiles de materiales, con un dispositivo doméstico como fuente principal de datos y sin nube obligatoria.
+- **Versión 0.8 — Gestión de múltiples impresoras:** perfiles con nombres, cambio rápido, conexiones, historial y mantenimiento independientes, y panel de monitorización conjunta. Empezaremos con varias AD5X; cada aviso y orden identificará claramente la impresora correspondiente.
+- **Versiones posteriores — Más modelos y marcas:** estudiar adaptadores de protocolo modulares para incorporar otras impresoras con aportaciones de la comunidad, interfaces documentadas y pruebas reales por modelo. Solo se habilitarán funciones verificadas; no se garantiza la compatibilidad.
+- **Versiones posteriores — Acceso remoto seguro:** estudiar soluciones autogestionadas, un modo remoto de solo lectura y acciones remotas con controles estrictos, sujetas a pruebas de seguridad y compatibilidad.
 
-### Versión 0.7 — Monitorización remota
-- Monitorización desde cualquier lugar mediante VPN privada.
-- Notificaciones de estado y errores de impresión.
-- Avisos de pérdida de conexión.
-- Visualización remota de cámara compatible.
-- Reconexión automática.
+El funcionamiento local seguirá siendo la opción predeterminada. Queremos mantener el proyecto gratuito, de código abierto e independiente de servicios en la nube obligatorios, sin exponer los puertos de la impresora a Internet. La monitorización remota no sustituye la supervisión presencial.
 
-### Versiones posteriores
-- Soluciones de acceso remoto autogestionadas.
-- Modo remoto de solo lectura.
-- Controles remotos sujetos a pruebas de seguridad.
+Son funciones previstas, todavía no disponibles, y no tienen fechas de lanzamiento garantizadas. Las prioridades podrán cambiar según las pruebas y las sugerencias de la comunidad.
 
-Gratis, libre y sin dependencia obligatoria de la nube.
-
-Estas funciones están previstas y sujetas a pruebas y
-sugerencias de la comunidad, sin fechas garantizadas.
-La monitorización remota no sustituye la supervisión presencial.
-
-**¡Ayúdanos a construir el futuro de AD5X Control Center!**
-
-[Comparte tus ideas y sugerencias](https://github.com/kokozero/ad5x-control-center/issues).
+**¡Ayúdanos a dar forma a la próxima versión!** [Comparte tus ideas, sugerencias o problemas en GitHub Issues](https://github.com/kokozero/ad5x-control-center/issues).
 
 ## Compatibilidad
 
@@ -64,9 +62,9 @@ La monitorización remota no sustituye la supervisión presencial.
 | Equipo de referencia | Galaxy Tab A8 SM-X200 con Android 14 y AD5X, usado con la edición personal predecesora |
 | Interfaz | Español e inglés; documentación bilingüe |
 | Cámara | Opcional, depende del accesorio y firmware |
-| Versión | 0.5.0-ce.1, candidata comunitaria |
+| Versión | 0.6.0-ce.1, candidata comunitaria |
 
-El identificador Android `es.ad5x.control.community` es independiente de la edición privada original. Puede coexistir con ella y empieza con sus propios ajustes e historial vacíos. La actualización de la edición comunitaria oficial 0.4.0-ce.1 conserva su identificador y certificado de firma. Queda comprobar la instalación y las novedades en el dispositivo real. No garantizamos otros modelos o firmwares.
+El identificador Android `es.ad5x.control.community` es independiente de la edición privada original. Puede coexistir con ella y empieza con sus propios ajustes e historial vacíos. La actualización de las ediciones comunitarias oficiales 0.4.0-ce.1 y 0.5.0-ce.1 conserva su identificador y certificado de firma; se pretende conservar ajustes e historial instalando sobre la anterior. La candidata supera la compilación, las pruebas automáticas y las simulaciones en navegador; El creador ha confirmado posteriormente la monitorización móvil mediante VPN privada en su configuración. Quedan pendientes otras pruebas Android/firmware y la consulta real de GitHub. No garantizamos otros modelos o firmwares.
 
 ## Instalar
 
@@ -75,6 +73,13 @@ El identificador Android `es.ad5x.control.community` es independiente de la edic
 3. Si Android lo pide, concede temporalmente el permiso de instalar este APK a la aplicación desde la que lo abres. Retíralo después. No desactives la protección de Android.
 4. Abre **Ajustes** e introduce la IPv4 privada de tu propia impresora, número de serie (SN) y PIN/check code de LAN. Pulsa **Guardar y conectar**.
 5. Comprueba primero la telemetría; permite las notificaciones para recibir avisos.
+6. Pulsa **Personalizar** en el pie del panel para adaptarlo. En **Actualizaciones** puedes consultar versiones; los avisos automáticos están desactivados por defecto.
+
+![Panel personalizado con lecturas simuladas](docs/custom-dashboard.png)
+
+![Opciones de personalización con datos simulados](docs/personalisation.png)
+
+![Aviso simulado de una versión futura, solo ilustrativo](docs/update-check.png)
 
 ![Vista grande con lecturas simuladas](docs/instruments.png)
 
@@ -87,7 +92,9 @@ El identificador Android `es.ad5x.control.community` es independiente de la edic
 - El panel no sustituye la supervisión presencial ni es un sistema de seguridad. Permanece junto a la impresora al calentar o enviar órdenes. En emergencia utiliza sus controles físicos.
 - Se exige confirmación individual, datos recientes, validación nativa del estado y una nueva consulta antes de enviar. No se repite automáticamente una orden; verifica el resultado en la impresora. Las consultas y las órdenes no son atómicas si hay otros controladores.
 - Detener el monitor **no** apaga los calentadores ni cancela impresiones. Android, la red, una desconexión o un reinicio pueden interrumpir el servicio.
-- La API local usa HTTP sin cifrado. No abras los puertos de la impresora a Internet. Las credenciales se guardan en preferencias privadas de Android, sin cifrado adicional; las copias de seguridad están deshabilitadas.
+- La API local usa HTTP sin cifrado. No abras los puertos de la impresora a Internet. Las credenciales se guardan en preferencias privadas de Android, sin cifrado adicional; las copias de seguridad están deshabilitadas. El historial y los datos del Taller pertenecen a cada dispositivo y no se sincronizan mediante la VPN; un móvil recién conectado no muestra trabajos anteriores registrados por otra tablet.
+- La consulta opcional de versiones es independiente de la impresión, requiere Internet y usa solo metadatos públicos de GitHub por HTTPS. La consulta automática está desactivada por defecto y se realiza como máximo una vez cada 24 horas con el panel visible; la consulta manual tiene otro límite. GitHub recibe metadatos ordinarios de conexión como la IP de origen; no recibe datos de la impresora, credenciales, historial ni telemetría. La app no descarga ni instala APK; comprueba personalmente las publicaciones.
+- Una VPN privada podría permitir usar la IPv4 privada existente, y el creador ha confirmado la monitorización en su configuración. No se garantiza el funcionamiento con otras VPN ni se habilitan nuevas órdenes remotas. [Guía experimental de VPN](docs/VPN.md).
 - La hora de finalización es orientativa; se oculta ante una pausa, datos antiguos o ausencia de tiempo restante.
 - Los avisos de filamento son visuales, no mediciones de sensores ni pausas automáticas. Un stock total suficiente no garantiza que sobre material de cada color. Introduce los gramos previstos del laminador por ranura IFS para compararlos con el inventario manual; el plan no se guarda.
 - El inventario es manual, los gramos del firmware pueden estar incompletos (sobre todo en multicolor); el coste eléctrico se estima con tu potencia y tarifa, no con un medidor.
@@ -96,7 +103,7 @@ El identificador Android `es.ad5x.control.community` es independiente de la edic
 
 ## Compilar y colaborar
 
-Abre el proyecto en Android Studio con JDK 17, SDK 34, Gradle 8.9 y Android Gradle Plugin 8.7.3. Compila un APK debug con tu propia clave de desarrollo. Las versiones públicas deben firmarse por separado; **no hay claves privadas en el repositorio**.
+Abre el proyecto en Android Studio con JDK 17, SDK 34, Gradle 8.9 y Android Gradle Plugin 8.7.3. Compila un APK debug con tu propia clave de desarrollo. Las versiones públicas deben firmarse por separado; **no hay claves privadas en el repositorio**. Los forks pueden desactivar o adaptar el repositorio de versiones en UpdateChecker y el patrón de nombres en ReleaseVersion; nunca deben emplear la clave privada oficial.
 
 - [Compilación, firma y pruebas](docs/BUILD.md) (inglés).
 - [Notas de API local](docs/API.md) (inglés).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0-ce.1 — community release candidate
+
+- Persistent dashboard customisation: mint, blue and violet accents, reversible two-column layout, optional graph and IFS spool details; essential readings and advisories remain visible. Manual screen brightness is untouched.
+- Optional in-app GitHub release checks (off by default), daily foreground limit and manual checks; validates numeric CE tags and uploaded matching APK names, never installs or downloads APKs automatically.
+- Bilingual UI and README manifesto, links to both promotional videos, multi-printer/multi-brand roadmap, planned device synchronisation and experimental VPN test guide. No new remote-control features or device compatibility claims.
+- Same app ID and official release certificate. Automated Java/JS and simulated browser tests passed; the project creator reported successful mobile monitoring via Tailscale on 2026-12-26. Broader device and firmware testing and live public-release checks remain pending. History and workshop data are per-device and not yet synchronised.
+
 ## 0.5.0-ce.1 — community release candidate
 
 - Persistent Spanish/English interface selector, including monitor and job notifications.

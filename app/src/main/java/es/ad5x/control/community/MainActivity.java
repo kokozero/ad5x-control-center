@@ -24,10 +24,14 @@ public class MainActivity extends Activity {
     private final java.util.concurrent.ExecutorService camera=java.util.concurrent.Executors.newSingleThreadExecutor();
     private final java.util.concurrent.atomic.AtomicBoolean cameraBusy=new java.util.concurrent.atomic.AtomicBoolean(false);
     private SharedPreferences prefs;
+    private SharedPreferences appearance;
+    private UpdateChecker updates;
     private volatile boolean visible=false;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("local_printer", MODE_PRIVATE);
+        appearance=getSharedPreferences("appearance", MODE_PRIVATE);
+        updates=new UpdateChecker(getSharedPreferences("release_check", MODE_PRIVATE));
         getWindow().setStatusBarColor(Color.parseColor("#101820"));
         getWindow().setNavigationBarColor(Color.parseColor("#101820"));
         if (prefs.getBoolean("awake", true)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -68,6 +72,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         camera.shutdownNow();
+        if(updates!=null)updates.close();
         if (web != null) { web.removeJavascriptInterface("NativePanel"); web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -99,6 +104,28 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String getDashboardMode(){return "instrument".equals(prefs.getString("dashboardMode","normal"))?"instrument":"normal";}
         @JavascriptInterface public void setDashboardMode(String mode){prefs.edit().putString("dashboardMode","instrument".equals(mode)?"instrument":"normal").apply();}
+        @JavascriptInterface public String getAppearance(){
+            try{return new JSONObject().put("accent",appearance.getString("accent","mint"))
+                .put("swap",appearance.getBoolean("swap",false)).put("graph",appearance.getBoolean("graph",true))
+                .put("slots",appearance.getBoolean("slots",true)).toString();}
+            catch(Exception ignored){return "{}";}
+        }
+        @JavascriptInterface public void saveAppearance(String accent,boolean swap,boolean graph,boolean slots){
+            if(!"cyan".equals(accent)&&!"violet".equals(accent))accent="mint";
+            appearance.edit().putString("accent",accent).putBoolean("swap",swap)
+                .putBoolean("graph",graph).putBoolean("slots",slots).apply();
+        }
+        @JavascriptInterface public String getUpdateState(){return updates.snapshot();}
+        @JavascriptInterface public void setAutoUpdates(boolean enabled){if(visible)updates.setEnabled(enabled);}
+        @JavascriptInterface public boolean checkUpdates(boolean manual){return visible&&updates.request(manual);}
+        @JavascriptInterface public void openReleases(){
+            if(!visible)return;
+            runOnUiThread(new Runnable(){public void run(){
+                if(!visible||isFinishing())return;
+                try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(UpdateChecker.RELEASES)));}
+                catch(RuntimeException ignored){}
+            }});
+        }
         @JavascriptInterface public String getConfig() {
             try {
                 return new JSONObject().put("ip", prefs.getString("ip",""))

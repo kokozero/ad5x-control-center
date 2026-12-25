@@ -36,7 +36,7 @@
       <article class="card temp bed"><label><i></i> Cama caliente</label><strong id="bed">—</strong><span>Objetivo <b id="bedTarget">—</b></span></article>
     </div>
     <article class="card graph">
-      <div class="section-head"><h2>Temperaturas</h2><span class="small-tag">Últimos 15 min</span></div>
+      <div class="section-head"><h2 id="graphHeading">Temperaturas</h2><span class="small-tag">Últimos 15 min</span></div>
       <div class="legend"><span><i class="nozzle-dot"></i> Extrusor</span><span><i class="bed-dot"></i> Cama</span><span id="fan">Ventilador —</span></div>
       <canvas id="chart" aria-label="Historial de temperaturas de la sesión" role="img"></canvas>
       <div class="graph-note" id="graphNote">Esperando las primeras lecturas</div>
@@ -61,7 +61,30 @@
     <article id="bigStock" class="card instrument-stock"><label>Filamento</label><strong id="bigStockMessage">—</strong><small id="bigStockDetail"></small></article>
   </div>
 </main>
-<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><button id="aboutButton" class="quiet about-link" type="button">CE 0.5.0 · GPL v3</button></footer>
+<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><div class="footer-actions"><button id="appearanceButton" class="quiet about-link" type="button">Personalizar</button><button id="updatesButton" class="quiet about-link" type="button">Actualizaciones</button><button id="aboutButton" class="quiet about-link" type="button">CE 0.6.0 · GPL v3</button></div></footer>
+<dialog id="appearanceDialog" class="preferences-dialog">
+  <div class="dialog-head"><div><h2>Personalizar panel</h2><p>Los cambios se guardan automáticamente.</p></div><button id="closeAppearance" type="button" class="quiet" aria-label="Cerrar personalización">✕</button></div>
+  <h3>Color de acento</h3>
+  <div class="accent-options" role="group" aria-label="Color de acento">
+    <button class="accent-option mint" data-accent="mint" type="button" aria-pressed="true"><i></i><span>Menta</span></button>
+    <button class="accent-option cyan" data-accent="cyan" type="button" aria-pressed="false"><i></i><span>Azul</span></button>
+    <button class="accent-option violet" data-accent="violet" type="button" aria-pressed="false"><i></i><span>Violeta</span></button>
+  </div>
+  <h3>Distribución</h3>
+  <label class="check"><input id="swapColumns" type="checkbox"> Intercambiar impresión y temperaturas</label>
+  <label class="check"><input id="showGraph" type="checkbox" checked> Mostrar gráfica de temperaturas</label>
+  <label class="check"><input id="showSlots" type="checkbox" checked> Mostrar detalles de bobinas IFS</label>
+  <p class="privacy">La gráfica sigue recopilando datos aunque la ocultes. Las temperaturas, el progreso, los avisos y los controles no se ocultan. El brillo no se modifica.</p>
+  <div class="dialog-actions"><button id="resetAppearance" type="button" class="quiet">Restablecer diseño</button><button id="doneAppearance" type="button" class="primary">Listo</button></div>
+</dialog>
+<dialog id="updatesDialog" class="preferences-dialog">
+  <div class="dialog-head"><div><h2>Actualizaciones</h2><p>Community Edition · 0.6.0-ce.1</p></div><button id="closeUpdates" type="button" class="quiet" aria-label="Cerrar actualizaciones">✕</button></div>
+  <label class="check"><input id="autoUpdates" type="checkbox"> Avisarme de nuevas versiones</label>
+  <p class="privacy">Opcional. Si lo activas, la app consulta GitHub por HTTPS como máximo una vez cada 24 horas mientras el panel está visible. No envía datos de la impresora, PIN, número de serie ni historial. No instala ni descarga actualizaciones automáticamente.</p>
+  <div id="updateStatus" class="control-status" role="status">No se han buscado actualizaciones.</div>
+  <p id="lastUpdateCheck" class="privacy"></p>
+  <div class="dialog-actions"><button id="checkNow" type="button" class="primary">Buscar ahora</button><button id="openReleases" type="button" class="quiet">Ver publicaciones en GitHub</button></div>
+</dialog>
 <dialog id="settings">
   <form id="configForm">
     <div class="dialog-head"><div><h2>Conectar impresora</h2><p>AD5X en la misma red wifi y en modo Solo LAN.</p></div><button type="button" class="quiet" id="closeSettings" aria-label="Cerrar ajustes">✕</button></div>
@@ -70,7 +93,7 @@
     <label for="pin">PIN / Check Code (Printer ID)</label><div class="pin-row"><input id="pin" name="pin" type="password" placeholder="Código de vinculación" required autocomplete="off" autocapitalize="off"><button id="showPin" type="button" class="quiet">Ver</button></div>
     <label class="check"><input id="awake" type="checkbox" checked> Mantener pantalla encendida mientras se muestra el panel</label>
     <label class="check"><input id="alerts" type="checkbox" checked> Avisos de impresión y mantenimiento</label>
-    <p class="privacy">La monitorización continúa al cambiar de aplicación. Puedes detenerla en el panel o desde su notificación. Los datos se guardan en la aplicación, no se envían a Internet. La impresora usa HTTP sin cifrado: utiliza una red doméstica de confianza.</p>
+    <p class="privacy">La monitorización continúa al cambiar de aplicación. Puedes detenerla en el panel o desde su notificación. Los datos de la impresora se guardan en la aplicación, no se envían a Internet. La impresora usa HTTP sin cifrado: utiliza una red doméstica de confianza.</p>
     <p id="formError" role="alert"></p>
     <div class="dialog-actions"><button type="button" class="quiet" id="forgetConfig">Olvidar datos</button><button type="submit" class="primary">Guardar y conectar</button></div>
   </form>
@@ -174,7 +197,7 @@
   </section>
 </dialog>
 <dialog id="aboutDialog" class="history-dialog">
-  <div class="dialog-head"><div><h2>AD5X Control Center</h2><p>Community Edition · 0.5.0-ce.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
+  <div class="dialog-head"><div><h2>AD5X Control Center</h2><p>Community Edition · 0.6.0-ce.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
   <p>Proyecto independiente de código abierto para la Flashforge AD5X, impulsado por @KokoZero. No está afiliado a Flashforge.</p>
   <p>Licencia GNU GPL v3. Puedes usar, estudiar, modificar y redistribuir este software conforme a los términos de la licencia. Se entrega sin garantía.</p>
   <p class="privacy">El código fuente correspondiente y las instrucciones de compilación acompañan la publicación del APK. No compartas tu PIN ni tus claves personales.</p>
@@ -854,5 +877,5 @@ Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
 </pre></details>
 </dialog>
-<script src="i18n.js"></script><script src="panel.js"></script><script src="workshop.js"></script><script src="instruments.js"></script>
+<script src="i18n.js"></script><script src="panel.js"></script><script src="workshop.js"></script><script src="instruments.js"></script><script src="preferences.js"></script>
 </body></html>

@@ -98,3 +98,41 @@ button:disabled{opacity:.45;cursor:default}
   .dashboard .graph canvas{min-height:88px}
 }
 @media(min-width:601px) and (max-height:650px){body:not(.instruments){gap:6px;padding-bottom:5px}}
+
+/* CE 0.6 — appearance only; existing warning and temperature colours are unchanged. */
+:root{--accent:#65e5b6;--accent-bg:#153e34;--accent-border:#34765f}
+body[data-accent="cyan"]{--accent:#87d8f8;--accent-bg:#193f50;--accent-border:#427d94}
+body[data-accent="violet"]{--accent:#c5b4ff;--accent-bg:#352c55;--accent-border:#7967ad}
+.brand-icon{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-border)}
+.primary,.instruments #instrumentButton{background:var(--accent);color:#14232b;border-color:var(--accent)}
+.progress-value,.big-progress,.eta-line b,.instrument-eta strong{color:var(--accent)}
+.track div{background:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(--accent)}
+.check input{accent-color:var(--accent)}
+.tabs button.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+body[data-graph="false"] #chart,body[data-graph="false"] #graphNote,body[data-graph="false"] .graph .small-tag,body[data-graph="false"] .graph .legend span:not(#fan){display:none}
+body[data-graph="false"] .graph{min-height:0;justify-content:center;flex:0 0 auto}
+body[data-graph="false"] .temp-grid{flex:1}
+body[data-graph="false"] .temp-grid .temp{justify-content:center}
+body[data-slots="false"] #slots{display:none}
+body[data-slots="false"] .material{flex:0 0 auto}
+@media(min-width:601px){
+ body[data-swap="true"] .primary-col,body[data-swap="true"] .instrument-progress{grid-column:2;grid-row:1}
+ body[data-swap="true"] .secondary-col,body[data-swap="true"] .instrument-right{grid-column:1;grid-row:1}
+}
+footer{align-items:center;gap:6px}
+.footer-actions{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.footer-actions .about-link{min-height:32px;font-size:12px;padding:5px 8px}
+#updatesButton.available{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.preferences-dialog{max-width:min(565px,96vw)}
+.preferences-dialog h3{margin:14px 0 8px;font-size:15px}
+.preferences-dialog .check{min-height:38px;font-size:14px;cursor:pointer}
+.preferences-dialog .privacy{margin:10px 0;line-height:1.55}
+.preferences-dialog .dialog-actions{margin-top:14px;flex-wrap:wrap}
+.preferences-dialog .dialog-actions button{flex:1}
+.accent-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.accent-option{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px}
+.accent-option i{width:18px;height:18px;border-radius:50%;background:#65e5b6;flex:none}
+.accent-option.cyan i{background:#87d8f8}.accent-option.violet i{background:#c5b4ff}
+.accent-option[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-bg);color:var(--accent)}
+@media(max-width:600px){.footer-actions{margin-left:0}.accent-option{font-size:12px;padding:6px}}

@@ -10,8 +10,10 @@ Do not publish your printer SN/PIN, IP layout, saved preferences, release keys, 
 
 ## Boundaries / Límites
 
-- Supported initial release: 0.4.0-ce.1; experimental community build. No guarantee of security support or response times.
+- Current release candidate: 0.6.0-ce.1; experimental community build. No guarantee of security support or response times.
 - LAN HTTP is unencrypted by design of the printer protocol. Keep it private and trusted; do not expose printer ports.
 - Commands can affect physical hardware. Never rely on this app as an emergency stop or safety monitor.
 - APKs from untrusted sources may differ from the community release. Verify the SHA-256 and signing certificate.
 - Private signing keys are stored separately and must never be committed or shared in an issue.
+
+- Optional updates use a fixed HTTPS-only GitHub release metadata endpoint, disabled by default; no printer identifiers or credentials are included. No automatic downloads or installation. Treat third-party forks and APK files as untrusted until verified.
