@@ -2,6 +2,15 @@
 
 Español · [🇬🇧 English](README.md)
 
+## 📥 Download the app
+
+[![Download APK](https://img.shields.io/badge/DOWNLOAD_APK-v0.6.0--ce.1-brightgreen?style=for-the-badge&logo=android)](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.1/AD5X-Control-Center-Community-v0.6.0-ce.1.apk)
+
+[View all releases](https://github.com/kokozero/ad5x-control-center/releases)
+
+Free and open source. Android 8.0+.
+Current pre-release: v0.6.0-ce.1.
+
 **Una segunda vida para tu vieja tablet Android: conviértela en un panel de impresión 3D.**
 
 Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al reutilizar una Samsung Galaxy Tab A8. Para monitorizar en local no necesita ordenador, servidor en la nube, cuenta, suscripción ni conexión a Internet. La consulta opcional de versiones utiliza GitHub por HTTPS.
