@@ -2,6 +2,15 @@
 
 [🇪🇸 Español](README.es.md) · English
 
+## 📥 Download the app
+
+[![Download APK](https://img.shields.io/badge/DOWNLOAD_APK-v0.6.0--ce.1-brightgreen?style=for-the-badge&logo=android)](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.1/AD5X-Control-Center-Community-v0.6.0-ce.1.apk)
+
+[View all releases](https://github.com/kokozero/ad5x-control-center/releases)
+
+Free and open source. Android 8.0+.
+Current pre-release: v0.6.0-ce.1.
+
 **Give an old Android tablet a new life as a dedicated 3D printer dashboard.**
 
 A free, open-source, local-network Android app for the Flashforge AD5X. It grew out of a personal project to reuse a Samsung Galaxy Tab A8 as a printer control panel. It does not need a computer, a cloud service, an account, a subscription or an internet connection for local monitoring. Optional release checks consult GitHub over HTTPS.
