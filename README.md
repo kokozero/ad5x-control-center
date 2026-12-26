@@ -1,5 +1,9 @@
 # AD5X Control Center — Community Edition
 
+## [⬇ Download Android APK](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.3/AD5X-Control-Center-Community-v0.6.0-ce.3.apk)
+
+**v0.6.0-ce.3** · Pre-release · Android 8.0+ · [All versions](https://github.com/kokozero/ad5x-control-center/releases)
+
 [🇪🇸 Español](README.es.md) · English · [简体中文](README.zh-CN.md)
 
 **Give an old Android tablet a new life as a dedicated 3D printer dashboard.**

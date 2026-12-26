@@ -1,5 +1,9 @@
 # AD5X Control Center — Community Edition
 
+## [⬇ Descargar APK para Android](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.3/AD5X-Control-Center-Community-v0.6.0-ce.3.apk)
+
+**v0.6.0-ce.3** · Versión preliminar · Android 8.0+ · [Todas las versiones](https://github.com/kokozero/ad5x-control-center/releases)
+
 Español · [🇬🇧 English](README.md) · [简体中文](README.zh-CN.md)
 
 **Una segunda vida para tu vieja tablet Android: conviértela en un panel de impresión 3D.**

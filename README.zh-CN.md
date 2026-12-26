@@ -1,5 +1,9 @@
 # AD5X Control Center 社区版
 
+## [⬇ 下载安卓版 APK](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.3/AD5X-Control-Center-Community-v0.6.0-ce.3.apk)
+
+**v0.6.0-ce.3** · 预发布版 · Android 8.0+ · [查看所有版本](https://github.com/kokozero/ad5x-control-center/releases)
+
 [English](README.md) · [Español](README.es.md) · 简体中文
 
 将闲置的 Android 手机或平板变成闪铸 AD5X 的本地监控面板。独立开源项目，与闪铸无隶属关系。采用 GPL-3.0-only 许可证。
