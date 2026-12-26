@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0-ce.3
+
+- 简体中文 · Simplified Chinese dashboard, alerts and community drafts. Persistent three-language selector.
+
+## 0.6.0-ce.2
+
+- Help us improve / Ayúdanos a mejorar: voluntary ES/EN GitHub feedback, contributor guide, repository and Android link sharing.
+
 ## 0.6.0-ce.1 — community release candidate
 
 - Persistent dashboard customisation: mint, blue and violet accents, reversible two-column layout, optional graph and IFS spool details; essential readings and advisories remain visible. Manual screen brightness is untouched.

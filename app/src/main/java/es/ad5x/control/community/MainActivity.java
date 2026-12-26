@@ -96,10 +96,15 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},12);
         }
     }
+        static String defaultUiLanguage(){
+            java.util.Locale locale=java.util.Locale.getDefault();
+            return "zh".equals(locale.getLanguage()) && ("Hans".equals(locale.getScript()) ||
+                (locale.getScript().isEmpty() && ("CN".equals(locale.getCountry()) || "SG".equals(locale.getCountry())))) ? "zh":"es";
+        }
     private class Bridge {
-        @JavascriptInterface public String getUiLanguage(){return "en".equals(prefs.getString("uiLanguage","es"))?"en":"es";}
+        @JavascriptInterface public String getUiLanguage(){return prefs.getString("uiLanguage",defaultUiLanguage());}
         @JavascriptInterface public void setUiLanguage(String language){
-            prefs.edit().putString("uiLanguage","en".equals(language)?"en":"es").apply();
+            prefs.edit().putString("uiLanguage","zh".equals(language)?"zh":"en".equals(language)?"en":"es").apply();
             runOnUiThread(new Runnable(){public void run(){MonitorService.refreshLanguage();}});
         }
         @JavascriptInterface public String getDashboardMode(){return "instrument".equals(prefs.getString("dashboardMode","normal"))?"instrument":"normal";}
@@ -118,6 +123,36 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getUpdateState(){return updates.snapshot();}
         @JavascriptInterface public void setAutoUpdates(boolean enabled){if(visible)updates.setEnabled(enabled);}
         @JavascriptInterface public boolean checkUpdates(boolean manual){return visible&&updates.request(manual);}
+        @JavascriptInterface public void communityAction(final String action){
+            if(!visible || action==null)return;
+            runOnUiThread(new Runnable(){public void run(){
+                if(!visible || isFinishing())return;
+                final String project="https://github.com/kokozero/ad5x-control-center";
+                boolean en="en".equals(getUiLanguage()), zh="zh".equals(getUiLanguage());
+                Intent target;
+                if("share".equals(action)){
+                    Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT,project);
+                    target=Intent.createChooser(share,zh?"分享应用":en?"Share the app":"Compartir la aplicación");
+                }else{
+                    String url=project;
+                    if("contribute".equals(action))url+="/blob/main/CONTRIBUTING.md";
+                    else if("bug".equals(action)||"idea".equals(action)){
+                        boolean bug="bug".equals(action);
+                        String body=bug?(en?"Steps to reproduce:\n\nExpected:\n\nWhat happened:":"Pasos para reproducirlo:\n\nResultado esperado:\n\nQué ocurrió:")
+                            :(en?"What would you like to do?\n\nHow would this help?":"¿Qué te gustaría hacer?\n\n¿En qué te ayudaría?");
+                        if(zh)body=bug?"重现步骤：\n\n预期结果：\n\n实际结果：":"希望增加什么功能？\n\n它能解决什么问题？";
+                        url+="/issues/new?title="+android.net.Uri.encode(zh?(bug?"[问题] ":"[建议] "):(bug?"[Bug] ":"[Idea] "))
+                            +"&body="+android.net.Uri.encode(body);
+                    }else if(!"project".equals(action))return;
+                    target=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url));
+                }
+                try{startActivity(target);}
+                catch(RuntimeException e){
+                    android.widget.Toast.makeText(MainActivity.this,zh?"未找到兼容的应用":en?"No compatible app found":"No hay una aplicación compatible",android.widget.Toast.LENGTH_LONG).show();
+                }
+            }});
+        }
         @JavascriptInterface public void openReleases(){
             if(!visible)return;
             runOnUiThread(new Runnable(){public void run(){

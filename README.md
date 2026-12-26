@@ -1,15 +1,6 @@
 # AD5X Control Center — Community Edition
 
-[🇪🇸 Español](README.es.md) · English
-
-## 📥 Download the app
-
-[![Download APK](https://img.shields.io/badge/DOWNLOAD_APK-v0.6.0--ce.1-brightgreen?style=for-the-badge&logo=android)](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.1/AD5X-Control-Center-Community-v0.6.0-ce.1.apk)
-
-[View all releases](https://github.com/kokozero/ad5x-control-center/releases)
-
-Free and open source. Android 8.0+.
-Current pre-release: v0.6.0-ce.1.
+[🇪🇸 Español](README.es.md) · English · [简体中文](README.zh-CN.md)
 
 **Give an old Android tablet a new life as a dedicated 3D printer dashboard.**
 
@@ -21,10 +12,12 @@ A free, open-source, local-network Android app for the Flashforge AD5X. It grew 
 
 ![Community Edition dashboard with simulated data](docs/dashboard.png)
 
+**Help us improve** in the footer opens public GitHub drafts for bugs and suggestions, contribution guidelines or the repository. Android sharing passes only the project URL. Never post credentials or private screenshots.
+
 ## What it does
 
 - Live print progress, elapsed and remaining time, current layer and printer state, plus an estimated finish time from a recent active-print reading.
-- Switch between Spanish and English, or use the large, read-only instrument view with progress, finish time, temperatures and material status.
+- Switch between Spanish, English and Simplified Chinese, or use the large, read-only instrument view with progress, finish time, temperatures and material status.
 - Extruder and bed temperatures, target values, and a 15-minute chart that continues collecting measurements while the foreground monitor service runs.
 - IFS material slots, print speed and part-cooling fan information when reported by the printer.
 - Confirmed pause, resume, cancel, idle preheating, heater shutdown, speed and part-cooling fan adjustments. Controls are restricted by printer state.
@@ -69,9 +62,9 @@ These are planned features, not currently available functionality or guaranteed 
 | Printer | Flashforge AD5X, LAN-only mode; community-documented API |
 | Android | Android 8.0+ (API 26), target/compile SDK 34 |
 | Tested hardware | The personal predecessor was used on a Galaxy Tab A8 SM-X200 / Android 14 with an AD5X |
-| Interface | Spanish and English; bilingual documentation |
+| Interface | Spanish, English and Simplified Chinese; bilingual documentation |
 | Camera | Optional; firmware/accessory must expose the expected local HTTP endpoint |
-| Release | 0.6.0-ce.1, community release candidate |
+| Release | 0.6.0-ce.3, community release candidate |
 
 The community edition is a separate application ID: `es.ad5x.control.community`. It can coexist with the original private edition. It starts with blank connection details and its own local data; it does not migrate the private edition's settings or history. Updates from official Community Edition 0.4.0-ce.1 and 0.5.0-ce.1 use the same application ID and signing certificate. An in-place update is intended to preserve settings and history. This candidate passed build, automated and simulated browser tests; The project creator subsequently reported successful mobile monitoring via a private VPN. Broader Android/firmware and live GitHub checks remain pending.
 

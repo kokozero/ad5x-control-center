@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
  const ck=(x,msg)=>{if(!x)throw Error(msg);};
  $("closeWorkshop").click();
  ck($("finishTime").textContent!=="—","ETA");
- $("languageButton").click();ck(document.documentElement.lang==="en"&&testLang==="en","language persists");
+ $("languageButton").value="en";$("languageButton").dispatchEvent(new Event("change"));ck(document.documentElement.lang==="en"&&testLang==="en","language persists");
  ck($("controlsButton").textContent==="Controls"&&$("jobState").textContent==="Printing","English dashboard");
  $("instrumentButton").click();ck($("instrumentView").hidden===false&&testView==="instrument","large view");
  ck($("bigProgress").textContent==="42 %","large progress");
@@ -16,6 +16,6 @@ document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
  const inp=$("checkRows").querySelector("input");inp.value="100";inp.dispatchEvent(new Event("input"));
  ck($("checkResult").classList.contains("pending")&&$("checkSlotResult1").textContent.includes("Short by"),"check deficit English");
  $("clearCheck").click();ck($("checkResult").textContent.includes("Enter planned grams"),"check cleared");
- $("closeWorkshop").click();$("languageButton").click();ck(document.documentElement.lang==="es"&&$("controlsButton").textContent==="Controles","Spanish restored");
+ $("closeWorkshop").click();$("languageButton").value="es";$("languageButton").dispatchEvent(new Event("change"));ck(document.documentElement.lang==="es"&&$("controlsButton").textContent==="Controles","Spanish restored");
  document.body.setAttribute("data-v05-test","PASS");
 },450));

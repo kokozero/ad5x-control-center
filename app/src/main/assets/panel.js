@@ -58,7 +58,7 @@ function renderEmpty(){
   $("fileName").textContent=L.t("Sin datos");
   $("jobState").textContent="—";$("jobState").className="state";
   $("progress").textContent="—";$("bar").style.width="0%";$("track").removeAttribute("aria-valuenow");
-  $("fan").textContent=L.t("Ventilador —");$("firmware").textContent="Firmware —";
+  $("fan").textContent=L.t("Ventilador —");$("firmware").textContent=L.t("Firmware ")+"—";
   $("updated").textContent=L.t("Sin lecturas recibidas");
   renderSlots(slotModels(null));
   drawChart();if(typeof refreshInstruments==="function")refreshInstruments(null,null,0);
@@ -89,7 +89,7 @@ function display(raw,sampledAt=Date.now()){
   $("nozzle").textContent=formatTemp(x.nozzle);$("nozzleTarget").textContent=formatTemp(x.nozzleTarget);
   $("bed").textContent=formatTemp(x.bed);$("bedTarget").textContent=formatTemp(x.bedTarget);
   $("fan").textContent=L.t("Ventilador ")+(x.fan===null?"—":Math.round(x.fan)+" %");
-  $("firmware").textContent="Firmware "+(mode==="demo"?L.t("simulado"):x.firmware||"—");
+  $("firmware").textContent=L.t("Firmware ")+(mode==="demo"?L.t("simulado"):x.firmware||"—");
   $("updated").textContent=(mode==="demo"?L.t("Simulación"):L.t("Última lectura"))+" · "+new Date(staleAt).toLocaleTimeString(L.locale());
   renderSlots(x.slots);if(mode==="demo")addPoint(x);drawChart();
   if(mode==="demo")setConnection("demo",L.t("Simulación"),L.t("Demostración: datos ficticios. El monitor real sigue separado y no usa estos datos."),"warning");
@@ -301,6 +301,7 @@ function init(){
   $("demoButton").addEventListener("click",()=>{if(mode==="demo"&&native){if(config.ip&&config.serial&&config.pin)live();else goNone();}else startDemo();});
   window.addEventListener("resize",drawChart);
   window.addEventListener("ad5xlang",()=>{
+    $("demoButton").textContent=L.t(mode==="demo"?(native?"Salir de demo":"Reiniciar demo"):"Demostración");
     if(mode==="none")goNone();else poll();
     if($("jobHistory").open)renderHistory();
     if(!native){$("settingsButton").title=L.t("La conexión real solo funciona dentro de la aplicación Android");$("subtitle").textContent=L.t("Vista previa en navegador · solo simulación");}

@@ -9,8 +9,8 @@ android {
         applicationId 'es.ad5x.control.community'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '0.6.0-ce.1'
+        versionCode 5
+        versionName '0.6.0-ce.3'
     }
     // Debug builds use the developer's standard local Android debug key.
     // Release APKs must be signed separately with a maintainer-owned key.

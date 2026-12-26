@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
   $("openReleases").click();ck(testOpenReleases===1,"explicit navigation");
   $("autoUpdates").click();ck(!testAutoUpdates&&!$("updatesButton").classList.contains("available"),"opt-out");
   const calls=testUpdateChecks;preferencesVisibility(false);tryUpdateCheck(true);ck(testUpdateChecks===calls,"no checks while hidden");preferencesVisibility(true);
-  $("languageButton").click();ck($("closeUpdates").getAttribute("aria-label")==="Close updates"&&$("updateStatus").textContent.includes("Update available"),"English");
+  $("languageButton").value="en";$("languageButton").dispatchEvent(new Event("change"));ck($("closeUpdates").getAttribute("aria-label")==="Close updates"&&$("updateStatus").textContent.includes("Update available"),"English");
   $("closeUpdates").click();
   document.body.setAttribute("data-v06-test","PASS");
 },450));

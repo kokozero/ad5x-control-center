@@ -159,7 +159,7 @@ function initInstruments(){
   let stored="normal";try{if(native&&typeof native.getDashboardMode==="function")stored=native.getDashboardMode();}catch(_){}
   setInstrumentMode(stored==="instrument",false);
   $("instrumentButton").addEventListener("click",()=>setInstrumentMode(!instrumentMode));
-  $("languageButton").addEventListener("click",()=>I.set(I.get()==="en"?"es":"en"));
+  $("languageButton").addEventListener("change",e=>I.set(e.target.value));
   $("filamentStatus").addEventListener("click",()=>{$("workshopButton").click();selectTab("check");});
   $("clearCheck").addEventListener("click",resetFilamentCheck);
   window.addEventListener("ad5xlang",()=>{setInstrumentMode(instrumentMode,false);refreshFilament();});

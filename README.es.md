@@ -1,15 +1,6 @@
 # AD5X Control Center — Community Edition
 
-Español · [🇬🇧 English](README.md)
-
-## 📥 Download the app
-
-[![Download APK](https://img.shields.io/badge/DOWNLOAD_APK-v0.6.0--ce.1-brightgreen?style=for-the-badge&logo=android)](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.1/AD5X-Control-Center-Community-v0.6.0-ce.1.apk)
-
-[View all releases](https://github.com/kokozero/ad5x-control-center/releases)
-
-Free and open source. Android 8.0+.
-Current pre-release: v0.6.0-ce.1.
+Español · [🇬🇧 English](README.md) · [简体中文](README.zh-CN.md)
 
 **Una segunda vida para tu vieja tablet Android: conviértela en un panel de impresión 3D.**
 
@@ -21,10 +12,12 @@ Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al re
 
 ![Panel de la edición comunitaria con datos simulados](docs/dashboard.png)
 
+**Ayúdanos a mejorar**, al pie del panel, abre borradores para comunicar errores y sugerencias públicas en GitHub, la guía de colaboración o el repositorio. Al compartir solo se incluye el enlace del proyecto. Evita publicar credenciales o capturas privadas.
+
 ## Funciones
 
 - Progreso, tiempo restante y transcurrido, capas, estado de impresión y hora estimada de finalización a partir de una lectura reciente.
-- Selector español/inglés y vista grande de solo lectura con progreso, hora de finalización, temperaturas y estado del filamento.
+- Selector de español, inglés y chino simplificado y vista grande de solo lectura con progreso, hora de finalización, temperaturas y estado del filamento.
 - Temperaturas reales y objetivos del extrusor y la cama, gráfica de 15 minutos que continúa mientras el servicio de monitorización en primer plano está activo.
 - Datos de IFS, velocidad y ventilador de capa cuando los informa el firmware.
 - Pausar, reanudar, cancelar, precalentar en reposo, apagar calentadores, ajustar velocidad y ventilador, con restricciones de estado y confirmación.
@@ -69,9 +62,9 @@ Son funciones previstas, todavía no disponibles, y no tienen fechas de lanzamie
 | Impresora | Flashforge AD5X, modo Solo LAN |
 | Android | 8.0 o posterior (API 26); SDK objetivo 34 |
 | Equipo de referencia | Galaxy Tab A8 SM-X200 con Android 14 y AD5X, usado con la edición personal predecesora |
-| Interfaz | Español e inglés; documentación bilingüe |
+| Interfaz | Español, inglés y chino simplificado; documentación bilingüe |
 | Cámara | Opcional, depende del accesorio y firmware |
-| Versión | 0.6.0-ce.1, candidata comunitaria |
+| Versión | 0.6.0-ce.3, candidata comunitaria |
 
 El identificador Android `es.ad5x.control.community` es independiente de la edición privada original. Puede coexistir con ella y empieza con sus propios ajustes e historial vacíos. La actualización de las ediciones comunitarias oficiales 0.4.0-ce.1 y 0.5.0-ce.1 conserva su identificador y certificado de firma; se pretende conservar ajustes e historial instalando sobre la anterior. La candidata supera la compilación, las pruebas automáticas y las simulaciones en navegador; El creador ha confirmado posteriormente la monitorización móvil mediante VPN privada en su configuración. Quedan pendientes otras pruebas Android/firmware y la consulta real de GitHub. No garantizamos otros modelos o firmwares.
 

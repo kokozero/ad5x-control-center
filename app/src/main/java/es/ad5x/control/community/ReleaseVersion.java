@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 
 /** Only recognise official Community Edition release tags and their named APKs. */
 final class ReleaseVersion implements Comparable<ReleaseVersion> {
-    static final String CURRENT = "v0.6.0-ce.1";
+    static final String CURRENT = "v0.6.0-ce.3";
     static final String PREFIX = "AD5X-Control-Center-Community-";
     private static final Pattern TAG = Pattern.compile("^v(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(?:-ce\\.([1-9][0-9]{0,5}))?$");
     final String tag;

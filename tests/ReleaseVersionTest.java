@@ -10,7 +10,7 @@ public class ReleaseVersionTest {
         return new JSONObject().put("draft",draft).put("tag_name",tag).put("assets",assets);
     }
     public static void main(String[] args) throws Exception {
-        ck(ReleaseVersion.newer("v0.6.0-ce.2"),"later candidate");
+        ck(ReleaseVersion.newer("v0.6.0-ce.4"),"later candidate");
         ck(ReleaseVersion.newer("v0.6.0"),"stable newer than candidate");
         ck(ReleaseVersion.newer("v0.10.0-ce.1"),"numeric comparison");
         ck(!ReleaseVersion.newer("v0.5.0-ce.99"),"older");
@@ -19,7 +19,7 @@ public class ReleaseVersionTest {
             ck(ReleaseVersion.parse(invalid)==null,"reject malformed "+invalid);
         }
         JSONArray list=new JSONArray().put(row("v0.9.0-ce.1",true,true))
-            .put(row("v0.8.0-ce.1",false,false)).put(row("v0.6.0-ce.2",false,true))
+            .put(row("v0.8.0-ce.1",false,false)).put(row("v0.6.0-ce.4",false,true))
             .put(row("v0.7.0-ce.1",false,true)).put(row("v0.5.0-ce.1",false,true))
             .put(row("v9.9.9-ce.1/@",false,true));
         ck("v0.7.0-ce.1".equals(ReleaseVersion.latest(list)),"choose newest published valid APK");

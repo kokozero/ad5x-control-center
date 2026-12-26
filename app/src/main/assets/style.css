@@ -136,3 +136,13 @@ footer{align-items:center;gap:6px}
 .accent-option.cyan i{background:#87d8f8}.accent-option.violet i{background:#c5b4ff}
 .accent-option[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-bg);color:var(--accent)}
 @media(max-width:600px){.footer-actions{margin-left:0}.accent-option{font-size:12px;padding:6px}}
+
+#helpDialog{width:min(94vw,570px);max-height:90vh;overflow:auto;line-height:1.45}
+.help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;margin:14px 0}
+.help-grid button{min-height:48px;white-space:normal}
+.help-grid [data-help=share]{grid-column:1/-1}
+#helpButton{color:var(--accent)}
+
+#languageButton{width:auto;max-width:118px;min-height:40px;margin:0;padding:6px 9px;border-radius:10px;border:1px solid var(--accent);background:#172932;color:var(--accent);font-size:14px;cursor:pointer}
+html:lang(zh) body{font-family:system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html:lang(zh) button{letter-spacing:normal}

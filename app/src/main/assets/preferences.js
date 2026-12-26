@@ -49,6 +49,18 @@ function preferencesVisibility(active){
   if(active){renderUpdateState();if(updateState.enabled)tryUpdateCheck(false);}
 }
 function initPreferences(){
+  $("helpButton").addEventListener("click",()=>{
+    $("helpError").hidden=true;
+    $("helpDialog").showModal();
+  });
+  $("closeHelp").addEventListener("click",()=>$("helpDialog").close());
+  for(const button of document.querySelectorAll("#helpDialog [data-help]")){
+    button.addEventListener("click",()=>{
+      $("helpError").hidden=true;
+      try{native.communityAction(button.dataset.help);}
+      catch(_){$("helpError").hidden=false;}
+    });
+  }
   if(native&&typeof native.getAppearance==="function")try{appearanceSettings=validAppearance(JSON.parse(native.getAppearance()));}catch(_){}
   showAppearance(false);
   $("appearanceButton").addEventListener("click",()=>$("appearanceDialog").showModal());

@@ -7,7 +7,7 @@
 <body>
 <header>
   <div class="brand"><div class="brand-icon" aria-hidden="true">▰</div><div><h1>AD5X <span>Control Center</span></h1><p id="subtitle">Community Edition · monitor local</p></div></div>
-  <div class="header-actions"><span class="connection" id="connection"><i></i><span id="connectionText">Sin configurar</span></span><button id="monitorButton" class="quiet" hidden>Iniciar monitor</button><button id="demoButton" class="quiet">Demostración</button><button id="languageButton" class="quiet language-switch" type="button" aria-label="Cambiar idioma">ES / EN</button><button id="settingsButton" class="primary">⚙ Ajustes</button></div>
+  <div class="header-actions"><span class="connection" id="connection"><i></i><span id="connectionText">Sin configurar</span></span><button id="monitorButton" class="quiet" hidden>Iniciar monitor</button><button id="demoButton" class="quiet">Demostración</button><select id="languageButton" class="language-switch" aria-label="Cambiar idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="zh" lang="zh-Hans">简体中文</option></select><button id="settingsButton" class="primary">⚙ Ajustes</button></div>
 </header>
 <div class="status-row"><div id="banner" role="status" class="banner">Configura la conexión a tu impresora o explora la demostración.</div><button id="instrumentButton" class="quiet" type="button" aria-pressed="false">Vista grande</button><button id="controlsButton" class="primary">Controles</button><button id="historyButton" class="quiet">Historial</button><button id="workshopButton" class="quiet">Taller</button></div>
 <main class="dashboard">
@@ -61,7 +61,7 @@
     <article id="bigStock" class="card instrument-stock"><label>Filamento</label><strong id="bigStockMessage">—</strong><small id="bigStockDetail"></small></article>
   </div>
 </main>
-<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><div class="footer-actions"><button id="appearanceButton" class="quiet about-link" type="button">Personalizar</button><button id="updatesButton" class="quiet about-link" type="button">Actualizaciones</button><button id="aboutButton" class="quiet about-link" type="button">CE 0.6.0 · GPL v3</button></div></footer>
+<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><div class="footer-actions"><button id="appearanceButton" class="quiet about-link" type="button">Personalizar</button><button id="updatesButton" class="quiet about-link" type="button">Actualizaciones</button><button id="helpButton" class="quiet about-link" type="button">Ayúdanos a mejorar</button><button id="aboutButton" class="quiet about-link" type="button">CE 0.6.0 · GPL v3</button></div></footer>
 <dialog id="appearanceDialog" class="preferences-dialog">
   <div class="dialog-head"><div><h2>Personalizar panel</h2><p>Los cambios se guardan automáticamente.</p></div><button id="closeAppearance" type="button" class="quiet" aria-label="Cerrar personalización">✕</button></div>
   <h3>Color de acento</h3>
@@ -77,8 +77,24 @@
   <p class="privacy">La gráfica sigue recopilando datos aunque la ocultes. Las temperaturas, el progreso, los avisos y los controles no se ocultan. El brillo no se modifica.</p>
   <div class="dialog-actions"><button id="resetAppearance" type="button" class="quiet">Restablecer diseño</button><button id="doneAppearance" type="button" class="primary">Listo</button></div>
 </dialog>
+<dialog id="helpDialog" class="preferences-dialog" aria-labelledby="helpTitle">
+  <div class="dialog-head"><div><h2 id="helpTitle">Ayúdanos a mejorar</h2><p>AD5X Control Center · 0.6.0-ce.3</p></div><button id="closeHelp" class="quiet" type="button" aria-label="Cerrar ayuda">✕</button></div>
+  <p>Los informes y sugerencias son públicos. Revisa el borrador en GitHub antes de enviarlo. Necesitarás una cuenta.</p>
+  <div class="help-grid">
+    <button class="primary" data-help="bug">Comunicar un error</button>
+    <button class="primary" data-help="idea">Proponer una mejora</button>
+  </div>
+  <p class="privacy">No incluyas PIN, número de serie, IP ni capturas con datos privados. La app no adjunta diagnósticos.</p>
+  <div class="help-grid">
+    <button class="quiet" data-help="contribute">Cómo colaborar</button>
+    <button class="quiet" data-help="project">Ver en GitHub</button>
+    <button class="quiet" data-help="share">Compartir la aplicación</button>
+  </div>
+  <p class="privacy">Al compartir solo se incluye el enlace al proyecto.</p>
+  <p id="helpError" role="alert" hidden>No se pudo abrir esta opción en tu dispositivo.</p>
+</dialog>
 <dialog id="updatesDialog" class="preferences-dialog">
-  <div class="dialog-head"><div><h2>Actualizaciones</h2><p>Community Edition · 0.6.0-ce.1</p></div><button id="closeUpdates" type="button" class="quiet" aria-label="Cerrar actualizaciones">✕</button></div>
+  <div class="dialog-head"><div><h2>Actualizaciones</h2><p>Community Edition · 0.6.0-ce.3</p></div><button id="closeUpdates" type="button" class="quiet" aria-label="Cerrar actualizaciones">✕</button></div>
   <label class="check"><input id="autoUpdates" type="checkbox"> Avisarme de nuevas versiones</label>
   <p class="privacy">Opcional. Si lo activas, la app consulta GitHub por HTTPS como máximo una vez cada 24 horas mientras el panel está visible. No envía datos de la impresora, PIN, número de serie ni historial. No instala ni descarga actualizaciones automáticamente.</p>
   <div id="updateStatus" class="control-status" role="status">No se han buscado actualizaciones.</div>
@@ -197,7 +213,7 @@
   </section>
 </dialog>
 <dialog id="aboutDialog" class="history-dialog">
-  <div class="dialog-head"><div><h2>AD5X Control Center</h2><p>Community Edition · 0.6.0-ce.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
+  <div class="dialog-head"><div><h2>AD5X Control Center</h2><p>Community Edition · 0.6.0-ce.3</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
   <p>Proyecto independiente de código abierto para la Flashforge AD5X, impulsado por @KokoZero. No está afiliado a Flashforge.</p>
   <p>Licencia GNU GPL v3. Puedes usar, estudiar, modificar y redistribuir este software conforme a los términos de la licencia. Se entrega sin garantía.</p>
   <p class="privacy">El código fuente correspondiente y las instrucciones de compilación acompañan la publicación del APK. No compartas tu PIN ni tus claves personales.</p>
