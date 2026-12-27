@@ -46,3 +46,29 @@ assert.equal(commandAllowed("PLA",{status:"printing"}),false);
 assert.equal(commandAllowed("COOL",{status:"heating"}),false);
 assert.equal(commandAllowed("COOL",{status:"heating",printProgress:0,printDuration:0}),true);
 console.log("Pruebas de botones y bloqueos según estado: OK");
+{
+  // Creator 5 Pro: four toolheads, rightTemp mirrors toolhead 1 while the job runs on toolhead 3
+  const c5={status:"printing",printFileName:"part.3mf",printProgress:.3,nozzleCnt:4,rightTemp:196,rightTargetTemp:110,
+    nozzleTemps:[196,31,229,33],nozzleTargetTemps:[110,0,230,0],platTemp:55,platTargetTemp:55,
+    matlStationInfo:{currentSlot:3,slotInfos:[{slotId:1,hasFilament:true,materialName:"PLA"},{slotId:3,hasFilament:true,materialName:"SILK"}]}};
+  const y=normalize(c5);
+  assert.equal(y.heads.length,4);
+  assert.equal(y.activeHead,3);
+  assert.equal(y.nozzle,229);
+  assert.equal(y.nozzleTarget,230);
+  assert.deepEqual(y.heads.map(h=>h.active),[false,false,true,false]);
+  assert.equal(normalize({...c5,matlStationInfo:{currentSlot:9}}).nozzle,196);
+  assert.equal(normalize({...c5,nozzleTemps:"x"}).heads,null);
+  assert.equal(normalize({status:"ready",rightTemp:30}).heads,null);
+  assert.equal(commandAllowed("PLA",{status:"ready",nozzleCnt:4}),false);
+  assert.equal(commandAllowed("PLA",{status:"ready"}),true);
+  assert.equal(commandAllowed("COOL",{status:"ready",nozzleCnt:4}),true);
+  console.log("Pruebas de varios cabezales (Creator 5 Pro): OK");
+}
+{
+  assert.equal(normalize({status:"ready",model:"Creator 5 Pro"}).model,"Creator 5 Pro");
+  assert.equal(normalize({status:"ready",model:"Flashforge AD5X"}).model,"AD5X");
+  assert.equal(normalize({status:"ready",model:"<img src=x>"}).model,"img srcx");
+  assert.equal(normalize({status:"ready"}).model,"");
+  console.log("Pruebas del nombre del modelo: OK");
+}
