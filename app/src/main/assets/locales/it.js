@@ -390,6 +390,7 @@ AD5XLocales.it={
   "Gramos previstos": "Grammi previsti",
   "Gramos previstos IFS ": "Grammi previsti IFS ",
   "Según la última estimación de la impresora": "Ultima stima della stampante",
-  "En pausa · sin hora de fin": "In pausa · fine ignota"
+  "En pausa · sin hora de fin": "In pausa · fine ignota",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "Il preriscaldamento rapido non è ancora verificato sulle stampanti a più testine. Usa lo schermo della stampante."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.it;

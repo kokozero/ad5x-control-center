@@ -26,6 +26,11 @@ public final class ControlAndHistoryTest {
         ck(!ControlPolicy.allowed(pause,active,"a.3mf",70).isEmpty(),"same file restarted blocked");
         ck(!ControlPolicy.allowed(resume,active,"a.3mf",20).isEmpty(),"resume printing blocked");
         ck(!ControlPolicy.allowed(pla,active,"a.3mf",20).isEmpty(),"no heating during print");
+        JSONObject c5=new JSONObject().put("status","ready").put("nozzleCnt",4)
+            .put("nozzleTemps",new org.json.JSONArray("[196,31,229,33]")).put("matlStationInfo",new JSONObject().put("currentSlot",3));
+        ck(!ControlPolicy.allowed(pla,c5,"",0).isEmpty(),"no quick preheat on multi-toolhead printers");
+        ck(ControlPolicy.allowed(ControlPolicy.Action.COOL,c5,"",0).isEmpty(),"cool still allowed on multi-toolhead printers");
+        ck(((Number)MonitorState.nozzle(c5)).doubleValue()==229,"graph follows the active toolhead");
         ck(!ControlPolicy.allowed(ControlPolicy.Action.COOL,new JSONObject().put("status","heating"),"",-1).isEmpty(),"ambiguous heating cannot be cooled remotely");
         ck(ControlPolicy.allowed(pla,d("ready","",0),"",-1).isEmpty(),"idle preset");
         ck(!ControlPolicy.allowed(pla,d("ready","",0).put("errorCode","E001"),"",-1).isEmpty(),"error blocks heating");

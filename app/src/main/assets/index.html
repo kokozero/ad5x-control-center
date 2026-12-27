@@ -6,7 +6,7 @@
 <title>AD5X Control Center Community Edition</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <header>
-  <div class="brand"><div class="brand-icon" aria-hidden="true">▰</div><div><h1>AD5X <span>Control Center</span></h1><p id="subtitle">Community Edition · monitor local</p></div></div>
+  <div class="brand"><div class="brand-icon" aria-hidden="true">▰</div><div><h1><b id="printerName">AD5X</b> <span>Control Center</span></h1><p id="subtitle">Community Edition · monitor local</p></div></div>
   <div class="header-actions"><span class="connection" id="connection"><i></i><span id="connectionText">Sin configurar</span></span><button id="monitorButton" class="quiet" hidden>Iniciar monitor</button><button id="demoButton" class="quiet">Demostración</button><select id="languageButton" class="language-switch" aria-label="Cambiar idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="zh" lang="zh-Hans">简体中文</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ja" lang="ja">日本語</option><option value="pl" lang="pl">Polski</option><option value="nl" lang="nl">Nederlands</option><option value="ko" lang="ko">한국어</option></select><button id="settingsButton" class="primary">⚙ Ajustes</button></div>
 </header>
 <div class="status-row"><div id="banner" role="status" class="banner">Configura la conexión a tu impresora o explora la demostración.</div><button id="instrumentButton" class="quiet" type="button" aria-pressed="false">Vista grande</button><button id="controlsButton" class="primary">Controles</button><button id="historyButton" class="quiet">Historial</button><button id="workshopButton" class="quiet">Taller</button></div>
@@ -32,7 +32,7 @@
   </section>
   <section class="secondary-col">
     <div class="temp-grid">
-      <article class="card temp nozzle"><label><i></i> Extrusor</label><strong id="nozzle">—</strong><span>Objetivo <b id="nozzleTarget">—</b></span></article>
+      <article class="card temp nozzle"><label><i></i> <span>Extrusor</span><b id="nozzleHead"></b></label><strong id="nozzle">—</strong><span>Objetivo <b id="nozzleTarget">—</b></span><div class="heads" id="heads" hidden></div></article>
       <article class="card temp bed"><label><i></i> Cama caliente</label><strong id="bed">—</strong><span>Objetivo <b id="bedTarget">—</b></span></article>
     </div>
     <article class="card graph">

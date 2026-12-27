@@ -390,6 +390,7 @@ AD5XLocales.pl={
   "Gramos previstos": "Planowane gramy",
   "Gramos previstos IFS ": "Planowane gramy IFS ",
   "Según la última estimación de la impresora": "Ostatnia prognoza drukarki",
-  "En pausa · sin hora de fin": "Pauza · koniec nieznany"
+  "En pausa · sin hora de fin": "Pauza · koniec nieznany",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "Szybkie podgrzewanie nie zostało jeszcze sprawdzone w drukarkach z wieloma głowicami. Użyj ekranu drukarki."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.pl;

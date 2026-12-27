@@ -390,6 +390,7 @@ AD5XLocales.pt={
   "Gramos previstos": "Gramas previstas",
   "Gramos previstos IFS ": "Gramas previstas IFS ",
   "Según la última estimación de la impresora": "Última estimativa da impressora",
-  "En pausa · sin hora de fin": "Em pausa · sem hora de fim"
+  "En pausa · sin hora de fin": "Em pausa · sem hora de fim",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "O pré-aquecimento rápido ainda não foi verificado em impressoras com várias cabeças. Use o ecrã da impressora."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.pt;

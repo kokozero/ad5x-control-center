@@ -390,6 +390,7 @@ AD5XLocales.zh={
   "Gramos previstos": "预计克数",
   "Gramos previstos IFS ": "预计克数 IFS ",
   "Según la última estimación de la impresora": "根据打印机的最新估算",
-  "En pausa · sin hora de fin": "已暂停 · 暂无完成时间"
+  "En pausa · sin hora de fin": "已暂停 · 暂无完成时间",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "多工具头打印机的快速预热尚未验证。请使用打印机屏幕操作。"
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.zh;

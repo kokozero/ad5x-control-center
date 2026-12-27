@@ -32,6 +32,24 @@ function slotModels(info){
     return {name:known&&!filled?"—":(typeof slot.materialName==="string"&&slot.materialName.trim()?slot.materialName:"—"),state:known?(filled?L.t("Cargado"):L.t("Vacío")):L.t("No informado"),color:known&&!filled?null:c,empty:known&&!filled};
   });
 }
+/* The printer reports its own model ("Creator 5 Pro", "AD5X"…): name the dashboard after it. */
+function printerModel(o){
+  if(typeof o.model!=="string")return "";
+  return o.model.replace(/^\s*flash\s*forge\s*/i,"").replace(/[^\p{L}\p{N} .+-]/gu,"").replace(/\s+/g," ").trim().slice(0,28);
+}
+function renderModel(model){
+  const name=model||"AD5X";
+  if($("printerName")&&$("printerName").textContent!==name){$("printerName").textContent=name;document.title=name+" Control Center Community Edition";}
+}
+/* Multi-toolhead printers (Flashforge Creator 5 Pro): rightTemp mirrors toolhead 1, so read every head from
+   nozzleTemps/nozzleTargetTemps and mark the one feeding the job (matlStationInfo.currentSlot, 1-based). */
+function toolheads(o){
+  const count=bounded(o,"nozzleCnt",2,8);
+  if(count===null||!Array.isArray(o.nozzleTemps))return null;
+  const targets=Array.isArray(o.nozzleTargetTemps)?o.nozzleTargetTemps:[];
+  const current=o.matlStationInfo&&typeof o.matlStationInfo==="object"?bounded(o.matlStationInfo,"currentSlot",1,count):null;
+  return Array.from({length:Math.min(count,o.nozzleTemps.length)},(_,i)=>({id:i+1,t:temp(o.nozzleTemps,i),target:temp(targets,i),active:current===i+1}));
+}
 function normalize(o){
   const state=typeof o.status==="string"?o.status.toLowerCase():"";
   const named=typeof o.printFileName==="string"&&o.printFileName.trim()!=="";
@@ -44,7 +62,25 @@ function normalize(o){
     nozzle:temp(o,"rightTemp"),nozzleTarget:temp(o,"rightTargetTemp"),bed:temp(o,"platTemp"),bedTarget:temp(o,"platTargetTemp"),
     speed:bounded(o,"printSpeedAdjust",0,500),fan:bounded(o,"coolingFanSpeed",0,100),
     error:typeof o.errorCode==="string"?o.errorCode.trim():"",firmware:typeof o.firmwareVersion==="string"?o.firmwareVersion:"",slots:slotModels(o.matlStationInfo)};
+  x.model=printerModel(o);
+  x.heads=toolheads(o);
+  const head=x.heads&&x.heads.find(h=>h.active);
+  if(head){x.nozzle=head.t;x.nozzleTarget=head.target;}
+  x.activeHead=head?head.id:null;
   return x;
+}
+function renderHeads(x){
+  const box=$("heads"),active=$("nozzleHead");
+  if(!box||!active)return;
+  active.textContent=x.activeHead?" T"+x.activeHead:"";
+  if(!x.heads){box.hidden=true;box.textContent="";return;}
+  box.hidden=false;box.textContent="";
+  for(const h of x.heads){
+    const chip=document.createElement("span");
+    chip.className="head"+(h.active?" active":"")+(h.target>0?" hot":"");
+    chip.textContent="T"+h.id+" "+(h.t===null?"—":Math.round(h.t)+"°")+(h.target>0?" → "+Math.round(h.target)+"°":"");
+    box.appendChild(chip);
+  }
 }
 function setConnection(kind,text,message,level=""){
   $("connection").className="connection "+kind;
@@ -55,6 +91,7 @@ function setConnection(kind,text,message,level=""){
 function renderEmpty(){
   liveRaw=null;liveSampledAt=0;refreshControls();
   for(const id of ["remaining","elapsed","layer","speed","nozzle","nozzleTarget","bed","bedTarget"])$(id).textContent="—";
+  renderHeads({heads:null,activeHead:null});
   $("fileName").textContent=L.t("Sin datos");
   $("jobState").textContent="—";$("jobState").className="state";
   $("progress").textContent="—";$("bar").style.width="0%";$("track").removeAttribute("aria-valuenow");
@@ -86,6 +123,7 @@ function display(raw,sampledAt=Date.now()){
   $("remaining").textContent=fmtDuration(x.remaining);$("elapsed").textContent=fmtDuration(x.elapsed);
   $("layer").textContent=x.layer===null||x.layers===null?"—":Math.round(x.layer)+" / "+Math.round(x.layers);
   $("speed").textContent=x.speed===null?"—":Math.round(x.speed)+" %";
+  renderModel(mode==="demo"?"":x.model);renderHeads(x);
   $("nozzle").textContent=formatTemp(x.nozzle);$("nozzleTarget").textContent=formatTemp(x.nozzleTarget);
   $("bed").textContent=formatTemp(x.bed);$("bedTarget").textContent=formatTemp(x.bedTarget);
   $("fan").textContent=L.t("Ventilador ")+(x.fan===null?"—":Math.round(x.fan)+" %");
@@ -216,7 +254,7 @@ function commandAllowed(action,d){
   if(action==="PAUSE")return !!name&&s==="printing";
   if(action==="RESUME")return !!name&&p;
   if(action==="CANCEL")return !!name&&(s==="printing"||p);
-  if(["PLA","PETG","TPU"].includes(action))return s==="ready";
+  if(["PLA","PETG","TPU"].includes(action))return s==="ready"&&bounded(d,"nozzleCnt",2,8)===null;
   if(action==="COOL")return s==="ready"||(s==="heating"&&!name&&numeric(d,"printProgress")===0&&numeric(d,"printDuration")===0);
   return false;
 }

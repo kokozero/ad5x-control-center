@@ -45,6 +45,11 @@ final class ControlPolicy {
         double now=elapsed(d);
         return !(Double.isFinite(priorDuration)&&Double.isFinite(now)&&now+5<priorDuration);
     }
+    /** Creator 5 Pro and other multi-toolhead printers: the quick presets only address one extruder. */
+    static boolean multiToolhead(JSONObject d){
+        double n=d==null?Double.NaN:d.optDouble("nozzleCnt",Double.NaN);
+        return Double.isFinite(n)&&n>1;
+    }
     static String allowed(Action a,JSONObject d,String expected,double priorDuration){
         if(a==null||d==null)return "No hay datos recientes para ejecutar la orden.";
         String s=state(d);
@@ -58,6 +63,7 @@ final class ControlPolicy {
             if(a==Action.CANCEL&&("printing".equals(s)||paused(s)))return "";
             return "La impresora ya no está en un estado compatible con esa acción.";
         }
+        if(a.isHeating()&&multiToolhead(d))return "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.";
         if(a.isHeating())return "ready".equals(s)?"":"El precalentamiento solo se habilita cuando la impresora está preparada y sin impresión.";
         if(a==Action.COOL){
             if("ready".equals(s))return "";

@@ -390,6 +390,7 @@ AD5XLocales.ko={
   "Gramos previstos": "예상량(g)",
   "Gramos previstos IFS ": "예상량(g) IFS ",
   "Según la última estimación de la impresora": "프린터 최근 예상값",
-  "En pausa · sin hora de fin": "일시 정지 · 종료 시각 미상"
+  "En pausa · sin hora de fin": "일시 정지 · 종료 시각 미상",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "멀티 툴헤드 프린터에서는 빠른 예열이 아직 검증되지 않았습니다. 프린터 화면을 사용하세요."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.ko;

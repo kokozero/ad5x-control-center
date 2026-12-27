@@ -20,3 +20,5 @@ private/
 *.apk
 *.aab
 *.idsig
+ios/build-dev/
+ios/*.xcodeproj/

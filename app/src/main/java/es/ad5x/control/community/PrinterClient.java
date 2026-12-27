@@ -82,7 +82,7 @@ final class PrinterClient {
             if(detail==null || detail.optString("status","").isEmpty()) { return new Result(null,"Respuesta inesperada. Puede ser una variante de firmware."); }
             // Avoid forwarding unrelated registration codes and identifiers into the UI.
             JSONObject safe=new JSONObject();
-            String[] fields={"status","printFileName","printProgress","estimatedTime","printDuration","printLayer","targetPrintLayer","rightTemp","rightTargetTemp","platTemp","platTargetTemp","coolingFanSpeed","printSpeedAdjust","errorCode","firmwareVersion","matlStationInfo","jobID","estimatedRightWeight"};
+            String[] fields={"status","printFileName","printProgress","estimatedTime","printDuration","printLayer","targetPrintLayer","rightTemp","rightTargetTemp","platTemp","platTargetTemp","coolingFanSpeed","printSpeedAdjust","errorCode","firmwareVersion","matlStationInfo","jobID","estimatedRightWeight","nozzleCnt","nozzleTemps","nozzleTargetTemps","model"};
             for(String field:fields) if(detail.has(field)) safe.put(field,detail.get(field));
             return new Result(safe,"");
         } catch(SocketTimeoutException ex) { return new Result(null,"Tiempo de espera agotado. Comprueba que la impresora está encendida y en tu wifi."); }

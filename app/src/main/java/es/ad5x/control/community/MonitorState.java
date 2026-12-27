@@ -104,6 +104,19 @@ final class MonitorState {
         stop();
         error=message;
     }
+    /** The nozzle feeding the job: on multi-toolhead printers rightTemp mirrors toolhead 1, not the active one. */
+    static Object nozzle(JSONObject d){
+        if(d!=null&&d.optDouble("nozzleCnt",0)>1){
+            org.json.JSONArray temps=d.optJSONArray("nozzleTemps");
+            JSONObject station=d.optJSONObject("matlStationInfo");
+            int slot=station==null?0:station.optInt("currentSlot",0);
+            if(temps!=null&&slot>=1&&slot<=temps.length()){
+                double n=temps.optDouble(slot-1,Double.NaN);
+                return Double.isFinite(n)&&n>=0&&n<=500?(Object)n:JSONObject.NULL;
+            }
+        }
+        return temperature(d,"rightTemp");
+    }
     private static Object temperature(JSONObject d,String key){
         if(d==null || d.isNull(key))return JSONObject.NULL;
         Object v=d.opt(key);
@@ -121,7 +134,7 @@ final class MonitorState {
         observeCommand(latest);
         try{
             history.addLast(new JSONObject().put("t",now)
-                .put("n",temperature(latest,"rightTemp")).put("b",temperature(latest,"platTemp")));
+                .put("n",nozzle(latest)).put("b",temperature(latest,"platTemp")));
         }catch(Exception ignored){}
         prune(now);
     }
