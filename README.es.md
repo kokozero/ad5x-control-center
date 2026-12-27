@@ -87,7 +87,7 @@ El identificador Android `es.ad5x.control.community` es independiente de la edic
 1. Descarga el APK firmado de la sección [**Releases** del repositorio](https://github.com/kokozero/ad5x-control-center/releases). Allí se ofrecerá también el código fuente correspondiente y la suma SHA-256 para comprobar la descarga.
 2. En la impresora activa **Solo LAN** y conecta la tablet a la misma red doméstica de confianza.
 3. Si Android lo pide, concede temporalmente el permiso de instalar este APK a la aplicación desde la que lo abres. Retíralo después. No desactives la protección de Android.
-4. Abre **Ajustes** e introduce la IPv4 privada de tu propia impresora, número de serie (SN) y PIN/check code de LAN. Pulsa **Guardar y conectar**.
+4. Abre **Ajustes** e introduce la IPv4 privada de tu propia impresora, número de serie (SN) y PIN/check code de LAN. Copia el número de serie tal como aparece en el software de la impresora, incluido el prefijo `SN` si aparece. No copies el rótulo `S/N:` de la pegatina. Pulsa **Guardar y conectar**.
 5. Comprueba primero la telemetría; permite las notificaciones para recibir avisos.
 6. Pulsa **Personalizar** en el pie del panel para adaptarlo. En **Actualizaciones** puedes consultar versiones; los avisos automáticos están desactivados por defecto.
 
