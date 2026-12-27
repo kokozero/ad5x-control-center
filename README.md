@@ -89,7 +89,7 @@ Other models, firmware versions and Android devices are **not guaranteed**. Repo
 1. Download the signed Community Edition APK from the repository's [**Releases** section](https://github.com/kokozero/ad5x-control-center/releases). The corresponding source is provided in the same release. Compare the APK SHA-256 with the checksum published alongside it.
 2. On the AD5X enable **LAN Only** mode. Connect printer and tablet to the same trusted local Wi-Fi/network.
 3. On Android allow the source app to install the APK if prompted; disable that installation permission afterward. Keep system protection enabled.
-4. Open **Ajustes** (Settings) and enter your printer's own local IPv4, serial number (SN) and LAN PIN/check code. Tap **Guardar y conectar**.
+4. Open **Ajustes** (Settings) and enter your printer's own local IPv4, serial number (SN) and LAN PIN/check code. Copy the serial number exactly as shown in the printer software, including the `SN` prefix if present. Do not copy the `S/N:` label from the sticker. Tap **Guardar y conectar**.
 5. Check the readings and chart first. Allow notifications if you want the monitor and job alerts.
 6. Use **Customise** on the footer to adjust the panel. **Updates** opens optional release checks, which are off by default.
 
