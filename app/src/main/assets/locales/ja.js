@@ -390,6 +390,7 @@ AD5XLocales.ja={
   "Gramos previstos": "予定量(g)",
   "Gramos previstos IFS ": "予定量(g) IFS ",
   "Según la última estimación de la impresora": "プリンターの最新推定値",
-  "En pausa · sin hora de fin": "一時停止・終了時刻不明"
+  "En pausa · sin hora de fin": "一時停止・終了時刻不明",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "複数ツールヘッドのプリンターでは、クイック予熱はまだ検証されていません。プリンターの画面を使用してください。"
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.ja;

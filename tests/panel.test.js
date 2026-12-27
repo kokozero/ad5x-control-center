@@ -63,6 +63,11 @@ console.log("Pruebas de botones y bloqueos según estado: OK");
   assert.equal(commandAllowed("PLA",{status:"ready",nozzleCnt:4}),false);
   assert.equal(commandAllowed("PLA",{status:"ready"}),true);
   assert.equal(commandAllowed("COOL",{status:"ready",nozzleCnt:4}),true);
+  // The native guard's message must reach every interface language, not only Spanish
+  const I=require("../app/src/main/assets/i18n.js");
+  const blocked="El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.";
+  for(const lang of ["en","zh","fr","de","pt","it","ja","pl","nl","ko"]){I.set(lang,false);assert.notEqual(I.nativeText(blocked),blocked,lang);}
+  I.set("es",false);
   console.log("Pruebas de varios cabezales (Creator 5 Pro): OK");
 }
 {

@@ -390,6 +390,7 @@ AD5XLocales.nl={
   "Gramos previstos": "Geplande grammen",
   "Gramos previstos IFS ": "Geplande grammen IFS ",
   "Según la última estimación de la impresora": "Laatste printerschatting",
-  "En pausa · sin hora de fin": "Gepauzeerd · einde onbekend"
+  "En pausa · sin hora de fin": "Gepauzeerd · einde onbekend",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "Snel voorverwarmen is nog niet geverifieerd op printers met meerdere printkoppen. Gebruik het scherm van de printer."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.nl;

@@ -32,8 +32,6 @@ function slotModels(info){
     return {name:known&&!filled?"—":(typeof slot.materialName==="string"&&slot.materialName.trim()?slot.materialName:"—"),state:known?(filled?L.t("Cargado"):L.t("Vacío")):L.t("No informado"),color:known&&!filled?null:c,empty:known&&!filled};
   });
 }
-/* Multi-toolhead printers (Flashforge Creator 5 Pro): rightTemp mirrors toolhead 1, so read every head from
-   nozzleTemps/nozzleTargetTemps and mark the one feeding the job (matlStationInfo.currentSlot, 1-based). */
 /* The printer reports its own model ("Creator 5 Pro", "AD5X"…): name the dashboard after it. */
 function printerModel(o){
   if(typeof o.model!=="string")return "";
@@ -43,6 +41,8 @@ function renderModel(model){
   const name=model||"AD5X";
   if($("printerName")&&$("printerName").textContent!==name){$("printerName").textContent=name;document.title=name+" Control Center Community Edition";}
 }
+/* Multi-toolhead printers (Flashforge Creator 5 Pro): rightTemp mirrors toolhead 1, so read every head from
+   nozzleTemps/nozzleTargetTemps and mark the one feeding the job (matlStationInfo.currentSlot, 1-based). */
 function toolheads(o){
   const count=bounded(o,"nozzleCnt",2,8);
   if(count===null||!Array.isArray(o.nozzleTemps))return null;
@@ -70,9 +70,9 @@ function normalize(o){
   return x;
 }
 function renderHeads(x){
-  const box=$("heads"),label=$("nozzleLabel");
-  if(!box||!label)return;
-  label.textContent=L.t("Extrusor")+(x.activeHead?" T"+x.activeHead:"");
+  const box=$("heads"),active=$("nozzleHead");
+  if(!box||!active)return;
+  active.textContent=x.activeHead?" T"+x.activeHead:"";
   if(!x.heads){box.hidden=true;box.textContent="";return;}
   box.hidden=false;box.textContent="";
   for(const h of x.heads){
@@ -90,7 +90,8 @@ function setConnection(kind,text,message,level=""){
 }
 function renderEmpty(){
   liveRaw=null;liveSampledAt=0;refreshControls();
-  for(const id of ["remaining","elapsed","layer","speed","nozzle","nozzleTarget","bed","bedTarget"])$(id).textContent="—";if($("heads")){$("heads").hidden=true;$("heads").textContent="";}
+  for(const id of ["remaining","elapsed","layer","speed","nozzle","nozzleTarget","bed","bedTarget"])$(id).textContent="—";
+  renderHeads({heads:null,activeHead:null});
   $("fileName").textContent=L.t("Sin datos");
   $("jobState").textContent="—";$("jobState").className="state";
   $("progress").textContent="—";$("bar").style.width="0%";$("track").removeAttribute("aria-valuenow");
@@ -122,7 +123,8 @@ function display(raw,sampledAt=Date.now()){
   $("remaining").textContent=fmtDuration(x.remaining);$("elapsed").textContent=fmtDuration(x.elapsed);
   $("layer").textContent=x.layer===null||x.layers===null?"—":Math.round(x.layer)+" / "+Math.round(x.layers);
   $("speed").textContent=x.speed===null?"—":Math.round(x.speed)+" %";
-  renderModel(mode==="demo"?"":x.model);renderHeads(x);$("nozzle").textContent=formatTemp(x.nozzle);$("nozzleTarget").textContent=formatTemp(x.nozzleTarget);
+  renderModel(mode==="demo"?"":x.model);renderHeads(x);
+  $("nozzle").textContent=formatTemp(x.nozzle);$("nozzleTarget").textContent=formatTemp(x.nozzleTarget);
   $("bed").textContent=formatTemp(x.bed);$("bedTarget").textContent=formatTemp(x.bedTarget);
   $("fan").textContent=L.t("Ventilador ")+(x.fan===null?"—":Math.round(x.fan)+" %");
   $("firmware").textContent=L.t("Firmware ")+(mode==="demo"?L.t("simulado"):x.firmware||"—");
