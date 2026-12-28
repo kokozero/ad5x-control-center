@@ -66,6 +66,7 @@ public final class ControlAndHistoryTest {
         ck(t.observe(r(d("pause","a.3mf",40)),now+1000).isEmpty(),"pause not final");
         List<JobTracker.Alert> alerts=t.observe(r(d("completed","a.3mf",45)),now+2000);
         ck(alerts.size()==1,"completion alert");
+        ck(alerts.get(0).title.startsWith("Nexo · ")&&alerts.get(0).titleEn.startsWith("Nexo · ")&&alerts.get(0).titleZh.startsWith("Nexo · "),"Nexo brand across notification titles");
         ck(t.observe(r(d("completed","a.3mf",45)),now+3000).isEmpty(),"no duplicate completion alert");
         JSONArray jobs=new JSONArray(t.history());
         ck(jobs.length()==1&&"completed".equals(jobs.getJSONObject(0).getString("outcome"))&&jobs.getJSONObject(0).getInt("elapsed")==45,"persisted completion");
