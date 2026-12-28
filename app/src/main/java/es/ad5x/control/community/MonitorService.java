@@ -58,10 +58,10 @@ public final class MonitorService extends Service {
         if(nm!=null)createChannels(nm);
     }
     private void createChannels(NotificationManager nm){
-        NotificationChannel channel=new NotificationChannel(CHANNEL,tr("Monitor AD5X","AD5X monitor","AD5X 监控"),NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel channel=new NotificationChannel(CHANNEL,tr("Monitor Nexo","Nexo monitor","Nexo 监控"),NotificationManager.IMPORTANCE_LOW);
         channel.setDescription(tr("Mantiene visible la supervisión local de la impresora 3D.","Keeps local printer monitoring visible.","显示打印机的本地监控状态。"));
         nm.createNotificationChannel(channel);
-        NotificationChannel alerts=new NotificationChannel(ALERT_CHANNEL,tr("Avisos de impresión AD5X","AD5X print alerts","AD5X 打印提醒"),NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel alerts=new NotificationChannel(ALERT_CHANNEL,tr("Avisos de impresión Nexo","Nexo print alerts","Nexo 打印提醒"),NotificationManager.IMPORTANCE_DEFAULT);
         alerts.setDescription(tr("Finalización, cancelación, errores y desconexión durante una impresión.","Completion, cancellation, errors and lost connection during a print.","打印完成、取消、出错或打印期间连接中断。"));
         nm.createNotificationChannel(alerts);
     }
@@ -72,7 +72,7 @@ public final class MonitorService extends Service {
         PendingIntent stopPending=PendingIntent.getService(this,51,stop,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this,CHANNEL)
             .setSmallIcon(R.drawable.ic_monitor)
-            .setContentTitle(tr("AD5X · Monitorización activa","AD5X · Monitoring active","AD5X · 正在监控"))
+            .setContentTitle(tr("Nexo · Monitorización activa","Nexo · Monitoring active","Nexo · 正在监控"))
             .setContentText(tr("Registrando temperaturas en segundo plano.","Recording temperatures in the background.","正在后台记录温度。"))
             .setContentIntent(openPending).setOngoing(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
@@ -161,7 +161,7 @@ public final class MonitorService extends Service {
         if(prefs.getBoolean("alertsEnabled",true)&&MonitorState.isCurrent(id)){
             for(JobTracker.Alert alert:alerts)notifyAlert(alert);
             if(WorkshopStore.remind(this,k,t.observedSeconds()))
-                notifyAlert(new JobTracker.Alert("AD5X · Mantenimiento","Se ha alcanzado el intervalo configurado. Consulta Taller → Mantenimiento.","AD5X · Maintenance","The configured interval has been reached. See Workshop → Maintenance.","AD5X · 维护","已达到设定的维护间隔。请查看工具箱 → 维护。"));
+                notifyAlert(new JobTracker.Alert("Nexo · Mantenimiento","Se ha alcanzado el intervalo configurado. Consulta Taller → Mantenimiento.","Nexo · Maintenance","The configured interval has been reached. See Workshop → Maintenance.","Nexo · 维护","已达到设定的维护间隔。请查看工具箱 → 维护。"));
         }
     }
     private void notifyAlert(JobTracker.Alert alert){
