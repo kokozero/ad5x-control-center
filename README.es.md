@@ -1,4 +1,6 @@
-# AD5X Control Center — Community Edition
+# Nexo — Community Edition
+
+Antes AD5X Control Center. Las versiones ya publicadas conservan su nombre original; se mantienen el identificador de la aplicación Android y el canal de actualizaciones.
 
 ## [⬇ Descargar APK para Android](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.1-ce.1/AD5X-Control-Center-Community-v0.6.1-ce.1.apk)
 

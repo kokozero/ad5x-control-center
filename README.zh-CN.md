@@ -1,4 +1,6 @@
-# AD5X Control Center 社区版
+# Nexo 社区版
+
+原名 AD5X Control Center。已发布的版本保留原名称，Android 应用 ID 和更新渠道保持不变。
 
 ## [⬇ 下载安卓版 APK](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.1-ce.1/AD5X-Control-Center-Community-v0.6.1-ce.1.apk)
 
