@@ -5,9 +5,10 @@ import org.json.JSONArray;
 import java.util.List;
 
 public final class ControlAndHistoryTest {
+    private static final MonitorState state=new MonitorState();
     private static void ck(boolean ok,String message){if(!ok)throw new AssertionError(message);}
     private static JSONObject d(String state,String file,double elapsed)throws Exception{
-        return new JSONObject().put("status",state).put("printFileName",file).put("printDuration",elapsed).put("printProgress",0.5).put("rightTemp",210).put("platTemp",60);
+        return new JSONObject().put("pid","0026").put("status",state).put("printFileName",file).put("printDuration",elapsed).put("printProgress",0.5).put("rightTemp",210).put("platTemp",60);
     }
     private static PrinterClient.Result r(JSONObject d){return new PrinterClient.Result(d,"");}
     public static void main(String[] args)throws Exception{
@@ -26,7 +27,23 @@ public final class ControlAndHistoryTest {
         ck(!ControlPolicy.allowed(pause,active,"a.3mf",70).isEmpty(),"same file restarted blocked");
         ck(!ControlPolicy.allowed(resume,active,"a.3mf",20).isEmpty(),"resume printing blocked");
         ck(!ControlPolicy.allowed(pla,active,"a.3mf",20).isEmpty(),"no heating during print");
-        ck(!ControlPolicy.allowed(ControlPolicy.Action.COOL,new JSONObject().put("status","heating"),"",-1).isEmpty(),"ambiguous heating cannot be cooled remotely");
+        JSONObject c5=new JSONObject().put("status","ready").put("nozzleCnt",4)
+            .put("nozzleTemps",new org.json.JSONArray("[196,31,229,33]")).put("matlStationInfo",new JSONObject().put("currentSlot",3));
+        ck(!ControlPolicy.allowed(pla,c5,"",0).isEmpty(),"no quick preheat on multi-toolhead printers");
+        ck(!ControlPolicy.allowed(ControlPolicy.Action.COOL,c5,"",0).isEmpty(),"cool not verified on multi-toolhead printers");
+        ck(!ControlPolicy.allowed(pause,active.put("model","Creator 5 Pro"),"a.3mf",20).isEmpty(),"new model is read-only");
+        active.remove("model");
+        ck(MonitorState.nozzle(new JSONObject(c5.toString()).put("matlStationInfo",new JSONObject().put("currentSlot",9)))==JSONObject.NULL,"unknown active head has no temperature");
+        ck(((Number)MonitorState.nozzle(c5)).doubleValue()==229,"graph follows the active toolhead");
+        for(Object pid:new Object[]{"0026","26","0x0026",38})ck(ControlPolicy.allowed(pla,d("ready","",0).put("pid",pid),"",0).isEmpty(),"AD5X pid "+pid);
+        for(Object pid:new Object[]{"0023","0024","38","0029",36,26,"x"})ck(!ControlPolicy.allowed(pla,d("ready","",0).put("pid",pid),"",0).isEmpty(),"other pid is read-only "+pid);
+        ck(!ControlPolicy.allowed(pla,d("ready","",0).put("pid","0024").put("model","AD5X"),"",0).isEmpty(),"pid wins over model");
+        JSONObject bare=d("ready","",0);bare.remove("pid");
+        ck(!ControlPolicy.allowed(pla,bare,"",0).isEmpty(),"unidentified printer is read-only");
+        ck(!ControlPolicy.allowed(pla,bare.put("model","Adventurer 5M Pro").put("matlStationInfo",new JSONObject()),"",0).isEmpty(),"5M Pro is read-only");
+        ck(ControlPolicy.allowed(pla,bare.put("model","Flashforge AD5X"),"",0).isEmpty(),"AD5X by model");
+        bare.remove("model");ck(ControlPolicy.allowed(pla,bare,"",0).isEmpty(),"AD5X by IFS when nothing else is reported");
+        ck(!ControlPolicy.allowed(ControlPolicy.Action.COOL,new JSONObject().put("pid","0026").put("status","heating"),"",-1).isEmpty(),"ambiguous heating cannot be cooled remotely");
         ck(ControlPolicy.allowed(pla,d("ready","",0),"",-1).isEmpty(),"idle preset");
         ck(!ControlPolicy.allowed(pla,d("ready","",0).put("errorCode","E001"),"",-1).isEmpty(),"error blocks heating");
         ck(!ControlPolicy.verified(pause,active,"a.3mf",20),"ACK not readback");
@@ -45,27 +62,28 @@ public final class ControlAndHistoryTest {
         ck(!ControlPolicy.verified(speed,active,"a.3mf",20)&&ControlPolicy.verified(speed,d("printing","a.3mf",31).put("printSpeedAdjust",120),"a.3mf",20),"speed readback");
         ck(ControlPolicy.verified(fan,d("printing","a.3mf",31).put("coolingFanSpeed",45),"a.3mf",20),"fan readback");
         ck(ControlPolicy.verified(heat,d("ready","",0).put("rightTargetTemp",240).put("platTargetTemp",75),"",0),"custom profile readback");
-        MonitorState.clear();
-        long token=MonitorState.begin(),now=System.currentTimeMillis();
-        MonitorState.record(token,r(active),now);
-        ck(!MonitorState.requestControl(token,pause,"a.3mf",30,now-31000).isEmpty(),"stale shown telemetry rejected");
-        ck(MonitorState.requestControl(token,pause,"a.3mf",30,now).isEmpty(),"control queued");
-        ck(!MonitorState.requestControl(token,cancel,"a.3mf",30,now).isEmpty(),"only one queued");
-        MonitorState.PendingControl queued=MonitorState.pending(token);
-        MonitorState.record(token,r(d("pause","a.3mf",31)),now+1);
-        ck(MonitorState.isPending(queued),"not confirmed before dispatch");
-        MonitorState.sent(queued,true);
-        MonitorState.record(token,r(d("printing","a.3mf",32)),now+2);
-        ck(MonitorState.isPending(queued),"ACK + unchanged state is not confirmation");
-        MonitorState.record(token,r(d("pause","a.3mf",32)),now+3);
-        JSONObject snap=new JSONObject(MonitorState.snapshot(true));
+        state.clear();
+        long token=state.begin(),now=System.currentTimeMillis();
+        state.record(token,r(active),now);
+        ck(!state.requestControl(token,pause,"a.3mf",30,now-31000).isEmpty(),"stale shown telemetry rejected");
+        ck(state.requestControl(token,pause,"a.3mf",30,now).isEmpty(),"control queued");
+        ck(!state.requestControl(token,cancel,"a.3mf",30,now).isEmpty(),"only one queued");
+        MonitorState.PendingControl queued=state.pending(token);
+        state.record(token,r(d("pause","a.3mf",31)),now+1);
+        ck(state.isPending(queued),"not confirmed before dispatch");
+        state.sent(queued,true);
+        state.record(token,r(d("printing","a.3mf",32)),now+2);
+        ck(state.isPending(queued),"ACK + unchanged state is not confirmation");
+        state.record(token,r(d("pause","a.3mf",32)),now+3);
+        JSONObject snap=new JSONObject(state.snapshot(true));
         ck(!snap.getBoolean("controlBusy")&&"success".equals(snap.getString("controlLevel")),"telemetry confirmed");
-        MonitorState.clear();
+        state.clear();
         JobTracker t=new JobTracker("{}");
         ck(t.observe(r(active.put("estimatedRightWeight",36.5)),now).isEmpty(),"new job no false alert");
         ck(t.observe(r(d("pause","a.3mf",40)),now+1000).isEmpty(),"pause not final");
         List<JobTracker.Alert> alerts=t.observe(r(d("completed","a.3mf",45)),now+2000);
         ck(alerts.size()==1,"completion alert");
+        ck(alerts.get(0).title.startsWith("Nexo · ")&&alerts.get(0).titleEn.startsWith("Nexo · ")&&alerts.get(0).titleZh.startsWith("Nexo · "),"Nexo brand across notification titles");
         ck(t.observe(r(d("completed","a.3mf",45)),now+3000).isEmpty(),"no duplicate completion alert");
         JSONArray jobs=new JSONArray(t.history());
         ck(jobs.length()==1&&"completed".equals(jobs.getJSONObject(0).getString("outcome"))&&jobs.getJSONObject(0).getInt("elapsed")==45,"persisted completion");

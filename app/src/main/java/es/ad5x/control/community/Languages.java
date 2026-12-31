@@ -167,18 +167,19 @@ final class Languages {
     if(i<0)return text;
     String[] m=messages[i];
     switch(text){
-      case "AD5X monitor": return "AD5X · "+m[8];
+      case "Nexo monitor": return "Nexo · "+m[8];
       case "Keeps local printer monitoring visible.":
-      case "Recording temperatures in the background.":return m[9];
-      case "AD5X print alerts":return "AD5X · "+m[10];
+      case "Recording temperatures in the background.":
+      case "Recording printer temperatures.":return m[9];
+      case "Nexo print alerts":return "Nexo · "+m[10];
       case "Completion, cancellation, errors and lost connection during a print.":return m[6]+" · "+m[3]+" · "+m[4]+" · "+m[5];
-      case "AD5X · Monitoring active":return "AD5X · "+m[8];
+      case "Nexo · Monitoring active":return "Nexo · "+m[8];
       case "Stop monitor":return m[1];
-      case "AD5X · Maintenance":return "AD5X · "+m[2];
-      case "AD5X · Offline":return "AD5X · "+m[5];
-      case "AD5X · Printer alert":return "AD5X · "+m[4];
-      case "AD5X · Print complete":return "AD5X · "+m[6];
-      case "AD5X · Print cancelled":return "AD5X · "+m[3];
+      case "Nexo · Maintenance":return "Nexo · "+m[2];
+      case "Nexo · Offline":return "Nexo · "+m[5];
+      case "Nexo · Printer alert":return "Nexo · "+m[4];
+      case "Nexo · Print complete":return "Nexo · "+m[6];
+      case "Nexo · Print cancelled":return "Nexo · "+m[3];
       case "No print data is being received. Check the printer.":return m[11];
       case "The printer reported an error.":return m[12];
       case "The configured interval has been reached. See Workshop → Maintenance.":return m[7];
@@ -186,7 +187,7 @@ final class Languages {
     for(String suffix:new String[]{" has completed."," was cancelled."}){
       if(text.endsWith(suffix)){
         String name=text.substring(0,text.length()-suffix.length());
-        return ("Your job".equals(name)?"AD5X":name)+" · "+m[suffix.startsWith(" has")?6:3];
+        return ("Your job".equals(name)?"Nexo":name)+" · "+m[suffix.startsWith(" has")?6:3];
       }
     }
     if(text.startsWith("Code ")&&text.endsWith(". Check the physical screen."))return m[12]+" "+text.substring(5,text.length()-". Check the physical screen.".length());

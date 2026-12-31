@@ -4,7 +4,7 @@ const W=typeof I18n!=="undefined"?I18n:require("./i18n.js");
 const profileLimits={PLA:[180,230,65,210,50],PETG:[210,260,85,235,60],TPU:[200,245,65,230,40]};
 const initialProfiles=()=>Object.fromEntries(Object.entries(profileLimits).map(([k,v])=>[k,{n:v[3],b:v[4]}]));
 const initialWorkshop=()=>({profiles:initialProfiles(),spools:[],cost:{grams:"",price:"",hours:"",watts:"",energy:"",pieces:1},maintenance:{base:0,prior:0,limit:1000,done:""}});
-let workshop=initialWorkshop(),activeTab="cost",editingSpool=null,cameraOn=false,cameraPending=false,cameraId=0,cameraTimer=null;
+let workshop=initialWorkshop(),activeTab="cost",editingSpool=null,cameraOn=false,cameraPending=false,cameraId=0,cameraTimer=null,cameraFailures=0;
 const money=v=>new Intl.NumberFormat(W.locale(),{style:"currency",currency:"EUR"}).format(v);
 const num=(v,d=1)=>Number(v).toLocaleString(W.locale(),{maximumFractionDigits:d});
 function costs(g,p,h,w,e,pieces){
@@ -132,7 +132,8 @@ function renderProfiles(){
 }
 function cameraAllowed(){return !!(native&&mode==="live"&&config.serial&&typeof native.requestCamera==="function"&&visible&&$("workshop").open&&activeTab==="camera");}
 function stopCamera(){
-  cameraOn=false;cameraPending=false;cameraId++;clearTimeout(cameraTimer);
+  cameraOn=false;cameraPending=false;cameraFailures=0;cameraId++;clearTimeout(cameraTimer);
+  try{if(native&&typeof native.stopCamera==="function")native.stopCamera();}catch(_){}
   $("toggleCamera").textContent=W.t("Activar vista");$("cameraImage").hidden=true;$("cameraImage").removeAttribute("src");$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.t("Vista detenida.");
 }
 function cameraTick(){
@@ -141,14 +142,14 @@ function cameraTick(){
   const id=++cameraId;
   try{cameraPending=native.requestCamera(id);}catch(_){cameraPending=false;}
   if(!cameraPending){cameraTimer=setTimeout(cameraTick,2000);return;}
-  cameraTimer=setTimeout(()=>{if(cameraOn&&cameraId===id){cameraPending=false;$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.t("Sin respuesta de cámara. Reintentando…");cameraTick();}},8000);
+  cameraTimer=setTimeout(()=>{if(cameraOn&&cameraId===id){cameraPending=false;cameraFailures++;$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.t("Sin respuesta de cámara. Reintentando…");cameraTimer=setTimeout(cameraTick,Math.min(30000,5000*cameraFailures));}},12000);
 }
 if(typeof window!=="undefined")window.cameraResult=(id,data,error)=>{
   if(id!==cameraId||!cameraOn||!cameraAllowed())return;
   clearTimeout(cameraTimer);cameraPending=false;
-  if(error||typeof data!=="string"||!data.startsWith("data:image/jpeg;base64,")){$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.nativeText(error)||W.t("Imagen no disponible.");}
-  else{$("cameraImage").src=data;$("cameraImage").hidden=false;$("cameraStatus").hidden=true;}
-  cameraTimer=setTimeout(cameraTick,2500);
+  if(error||typeof data!=="string"||!data.startsWith("data:image/jpeg;base64,")){cameraFailures++;$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.nativeText(error)||W.t("Imagen no disponible.");}
+  else{cameraFailures=0;$("cameraImage").src=data;$("cameraImage").hidden=false;$("cameraStatus").hidden=true;}
+  cameraTimer=setTimeout(cameraTick,cameraFailures?Math.min(30000,5000*cameraFailures):2500);
 };
 function workshopVisibility(on){if(!on&&cameraOn)stopCamera();if(on&&$("workshop").open&&activeTab==="maintenance")renderMaintenance();}
 function selectTab(tab){
@@ -187,7 +188,7 @@ function initWorkshop(){
   $("profilesForm").addEventListener("submit",e=>{e.preventDefault();const profiles={};for(const k of Object.keys(profileLimits))profiles[k]={n:Number($("profile"+k+"n").value),b:Number($("profile"+k+"b").value)};save({...workshop,profiles});});
   $("resetProfiles").addEventListener("click",()=>{if(confirm(W.t("¿Restaurar las temperaturas iniciales?"))&&save({...workshop,profiles:initialProfiles()}))renderProfiles();});
   $("toggleCamera").addEventListener("click",()=>{if(cameraOn){stopCamera();return;}if(!cameraAllowed())return;cameraOn=true;$("toggleCamera").textContent=W.t("Detener vista");$("cameraStatus").textContent=W.t("Buscando cámara…");cameraTick();});
-  $("openStream").addEventListener("click",()=>{if(cameraAllowed()&&confirm(W.t("¿Abrir el vídeo local en el navegador?")))native.openCamera();});
+  $("openStream").addEventListener("click",()=>{if(cameraAllowed()&&confirm(W.t("¿Abrir el vídeo local en el navegador?"))){stopCamera();native.openCamera();}});
 }
 if(typeof window!=="undefined")document.addEventListener("DOMContentLoaded",initWorkshop);
 if(typeof module!=="undefined")module.exports={costs,stats,maintenanceHours};

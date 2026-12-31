@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Runs every test and compiles the app. No signing keys, no published APK.
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Get tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+          cd "$RUNNER_TEMP"
+          curl -fsSLo ecj.jar https://repo1.maven.org/maven2/org/eclipse/jdt/ecj/3.38.0/ecj-3.38.0.jar
+          curl -fsSLo json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+          printf '%s\n' '86b2e4ab1d6aef91cb21f4d2ec364afb75d05b2c  ecj.jar' '0ebb88e8fb5122b7506d5cf1d69f1ccdb790d22a  json.jar' | sha1sum -c -
+          npm install --prefix "$RUNNER_TEMP" --no-save playwright@1.66.1
+          echo "ECJ_JAR=$RUNNER_TEMP/ecj.jar" >> "$GITHUB_ENV"
+          echo "JSON_TEST_JAR=$RUNNER_TEMP/json.jar" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$ANDROID_HOME/platforms/android-34/android.jar" >> "$GITHUB_ENV"
+          echo "NODE_PATH=$RUNNER_TEMP/node_modules" >> "$GITHUB_ENV"
+          echo "CHROMIUM=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+      - name: Interface tests
+        run: for t in tests/*.test.js; do echo "== $t"; node "$t" || exit 1; done
+      - name: Browser tests
+        run: for t in tests/*.test.cjs; do echo "== $t"; node "$t" || exit 1; done
+      - name: Java tests
+        run: bash scripts/test-jvm.sh
+      - name: Compile unsigned app
+        run: bash scripts/build-direct.sh

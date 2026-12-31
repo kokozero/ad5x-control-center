@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
   select("maintenance");$("maintLimit").value=500;$("maintPrior").value=50;$("maintForm").requestSubmit();check(savedWorkshop.maintenance.limit===500,"maintenance persisted");
   snapshotState="ready";applySnapshot(JSON.parse(NativePanel.getSnapshot()));$("maintenanceDone").click();check(savedWorkshop.maintenance.base===7780,"maintenance reset");
   $("closeWorkshop").click();$("controlsButton").click();check(document.querySelector('[data-command="PLA"] span').textContent.includes("215"),"profile label");
-  const calls=[];NativePanel.sendControl=(a,...rest)=>{calls.push(a);return "";};
+  const calls=[];NativePanel.sendControl=(sn,a,...rest)=>{calls.push(a);return "";};
   document.querySelector('[data-command="PLA"]').click();check(calls[0]==="PLA:215:50","custom temperature action");
   snapshotState="printing";applySnapshot(JSON.parse(NativePanel.getSnapshot()));$("speedInput").value=110;document.querySelector('[data-command="SPEED"]').click();check(calls[1]==="SPEED:110","speed action");
   $("fanInput").value=55;document.querySelector('[data-command="FAN"]').click();check(calls[2]==="FAN:55","fan action");

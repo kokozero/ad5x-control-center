@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 var AD5XLocales=typeof AD5XLocales==="undefined"?{}:AD5XLocales;
 AD5XLocales.zh={
+  "No se pudo conectar con la cámara. Comprueba que esté activa y en la red local.": "无法连接摄像头。请确认摄像头已启用并连接到局域网。",
+  "La cámara no responde a tiempo. Cierra otros visores de cámara y vuelve a intentar.": "摄像头响应超时。请关闭其他摄像头查看器后重试。",
+  "La cámara no ofrece una ruta de vídeo compatible.": "摄像头未提供兼容的视频地址。",
+  "La cámara requiere autorización o ha denegado el acceso.": "摄像头需要授权或拒绝了访问。",
+  "La cámara respondió, pero no entregó una imagen JPEG válida.": "摄像头已响应，但未提供有效的 JPEG 图像。",
+  "La imagen de la cámara supera el límite de tamaño.": "摄像头图像超过大小限制。",
+  "La vista usa capturas JPEG o MJPEG locales (puerto 8080) solo mientras está abierta. La disponibilidad depende de la cámara y el firmware.": "仅在视图打开时获取局域网 JPEG 或 MJPEG 图像（端口 8080）。可用性取决于摄像头和固件。",
+
+  "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.": "仅监控：此型号的控制功能尚未验证。请使用打印机屏幕。",
+  "Impresora": "打印机",
+  "Nombre de la impresora": "打印机名称",
+  "Añadir impresora": "添加打印机",
+  "Detener todos": "停止全部",
+  "Iniciar todos": "启动全部",
+  "¿Eliminar esta impresora? ": "删除此打印机？ ",
+  "Editar impresora": "编辑打印机",
+
   "Firmware ": "固件 ",
   "PIN / Check Code (Printer ID)": "PIN 码 / 校验码（打印机 ID）",
   "Ayúdanos a mejorar": "帮助我们改进",
@@ -78,7 +95,8 @@ AD5XLocales.zh={
   "Cerrar ajustes": "关闭设置",
   "Dirección IP local": "局域网 IP 地址",
   "Número de serie (SN)": "序列号 (SN)",
-  "Número completo de tu impresora": "打印机的完整序列号",
+  "Tal como sale en el programa de la impresora, con SN incluido": "与打印机软件显示完全一致，包括 SN",
+  "PIN guardado. Escríbelo solo para cambiarlo.": "PIN 码已保存。仅在更改时输入。",
   "Código de vinculación": "配对码",
   "Ver": "显示",
   "Ocultar": "隐藏",
@@ -390,6 +408,7 @@ AD5XLocales.zh={
   "Gramos previstos": "预计克数",
   "Gramos previstos IFS ": "预计克数 IFS ",
   "Según la última estimación de la impresora": "根据打印机的最新估算",
-  "En pausa · sin hora de fin": "已暂停 · 暂无完成时间"
+  "En pausa · sin hora de fin": "已暂停 · 暂无完成时间",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "多工具头打印机的快速预热尚未验证。请使用打印机屏幕操作。"
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.zh;

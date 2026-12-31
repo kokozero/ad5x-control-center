@@ -52,7 +52,7 @@ final class JobTracker {
         List<Alert> alerts=new ArrayList<>();
         if(result.data==null){
             if(++failures>=3&&active!=null&&!lostNotice){
-                lostNotice=true;alerts.add(new Alert("AD5X · Sin conexión","No se reciben datos de la impresión. Comprueba la impresora.","AD5X · Offline","No print data is being received. Check the printer.","AD5X · 连接中断","无法接收打印数据，请检查打印机。"));
+                lostNotice=true;alerts.add(new Alert("Nexo · Sin conexión","No se reciben datos de la impresión. Comprueba la impresora.","Nexo · Offline","No print data is being received. Check the printer.","Nexo · 连接中断","无法接收打印数据，请检查打印机。"));
             }
             return alerts;
         }
@@ -61,7 +61,7 @@ final class JobTracker {
         boolean err="error".equals(state)||!error.isEmpty();
         String marker=err?(error.isEmpty()?"estado_error":error):"";
         if(!marker.equals(lastError)){
-            if(!marker.isEmpty())alerts.add(new Alert("AD5X · Aviso de impresora",error.isEmpty()?"La impresora ha comunicado un error.":("Código "+error+". Consulta el panel físico."),"AD5X · Printer alert",error.isEmpty()?"The printer reported an error.":("Code "+error+". Check the physical screen."),"AD5X · 打印机警告",error.isEmpty()?"打印机报告了错误。":"错误代码 "+error+"。请查看打印机屏幕。"));
+            if(!marker.isEmpty())alerts.add(new Alert("Nexo · Aviso de impresora",error.isEmpty()?"La impresora ha comunicado un error.":("Código "+error+". Consulta el panel físico."),"Nexo · Printer alert",error.isEmpty()?"The printer reported an error.":("Code "+error+". Check the physical screen."),"Nexo · 打印机警告",error.isEmpty()?"打印机报告了错误。":"错误代码 "+error+"。请查看打印机屏幕。"));
             lastError=marker;dirty=true;
         }
         double elapsed=ControlPolicy.elapsed(d);
@@ -101,8 +101,8 @@ final class JobTracker {
         JSONArray next=new JSONArray();next.put(active);
         for(int i=0;i<Math.min(entries.length(),199);i++)next.put(entries.opt(i));
         entries=next;
-        if("completed".equals(outcome))alerts.add(new Alert("AD5X · Impresión finalizada",active.optString("name","Tu trabajo")+" ha terminado.","AD5X · Print complete",active.optString("name","Your job")+" has completed.","AD5X · 打印完成",active.optString("name","打印任务")+" 已完成。"));
-        else if("canceled".equals(outcome))alerts.add(new Alert("AD5X · Impresión cancelada",active.optString("name","Tu trabajo")+" fue cancelado.","AD5X · Print cancelled",active.optString("name","Your job")+" was cancelled.","AD5X · 打印已取消",active.optString("name","打印任务")+" 已取消。"));
+        if("completed".equals(outcome))alerts.add(new Alert("Nexo · Impresión finalizada",active.optString("name","Tu trabajo")+" ha terminado.","Nexo · Print complete",active.optString("name","Your job")+" has completed.","Nexo · 打印完成",active.optString("name","打印任务")+" 已完成。"));
+        else if("canceled".equals(outcome))alerts.add(new Alert("Nexo · Impresión cancelada",active.optString("name","Tu trabajo")+" fue cancelado.","Nexo · Print cancelled",active.optString("name","Your job")+" was cancelled.","Nexo · 打印已取消",active.optString("name","打印任务")+" 已取消。"));
         active=null;dirty=true;
     }
     synchronized boolean needsSave(long now){return dirty||(active!=null&&now-lastSaved>=30000);}

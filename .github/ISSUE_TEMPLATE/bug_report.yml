@@ -1,0 +1,28 @@
+name: Bug report / Error
+description: Report a reproducible problem without personal data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Never include SN, PIN, IP, private logs, key files or live network dumps. For security vulnerabilities use the private channel in SECURITY.md."
+  - type: input
+    id: version
+    attributes:
+      label: App version / Versión
+      placeholder: 0.5.0-ce.1
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Printer and firmware, Android/device model
+      placeholder: AD5X / firmware version / Android version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected/actual result / Pasos y resultado
+      description: Include whether the behavior is simulated or on physical hardware; omit credentials.
+    validations:
+      required: true

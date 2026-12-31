@@ -30,6 +30,8 @@ for(const lang of langs.slice(1)){
   await p.reload();
   assert.equal(await p.inputValue('#languageButton'),lang);
   assert.equal(await p.textContent('#helpTitle'),I.t('Ayúdanos a mejorar'));
+  assert.equal(await p.locator('.brand h1').innerText(),'Nexo');
+  assert.equal(await p.title(),'Nexo Print Control — Community Edition');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),lang+' '+width);
   assert.deepEqual(errors,[]);
  }

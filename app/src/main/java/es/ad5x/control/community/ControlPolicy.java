@@ -45,8 +45,25 @@ final class ControlPolicy {
         double now=elapsed(d);
         return !(Double.isFinite(priorDuration)&&Double.isFinite(now)&&now+5<priorDuration);
     }
+    /** Creator 5 Pro and other multi-toolhead printers: the quick presets only address one extruder. */
+    static boolean multiToolhead(JSONObject d){
+        double n=d==null?Double.NaN:d.optDouble("nozzleCnt",Double.NaN);
+        org.json.JSONArray temps=d==null?null:d.optJSONArray("nozzleTemps");
+        String model=d==null?"":d.optString("model","");
+        return (Double.isFinite(n)&&n>1)||(temps!=null&&temps.length()>1)||model.matches("(?i).*creator\\s*5\\s*pro.*");
+    }
+    /** Commands are only verified on the AD5X. pid (hex text, 0x26) decides, then model; the IFS block only when neither is reported. */
+    static boolean controllable(JSONObject d){
+        if(d==null||multiToolhead(d))return false;
+        String pid=d.isNull("pid")?"":d.optString("pid","").trim();
+        if(!pid.isEmpty())return d.opt("pid") instanceof Number?d.optInt("pid")==38:pid.matches("(?i)(0x)?0*26");
+        String model=d.isNull("model")?"":d.optString("model","").trim();
+        if(!model.isEmpty())return model.matches("(?i)(flash\\s*forge\\s*)?(ad5x|adventurer\\s*5x)");
+        return d.optJSONObject("matlStationInfo")!=null;
+    }
     static String allowed(Action a,JSONObject d,String expected,double priorDuration){
         if(a==null||d==null)return "No hay datos recientes para ejecutar la orden.";
+        if(!controllable(d))return "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.";
         String s=state(d);
         String e=d.isNull("errorCode")?"":d.optString("errorCode","").trim();
         if((a.isHeating()||a.isAdjustment()||a==Action.RESUME)&&!e.isEmpty()&&!"0".equals(e)&&!"0000".equals(e)&&!"E0000".equals(e))return "Hay un aviso de la impresora. Comprueba su pantalla antes de calentar o reanudar.";

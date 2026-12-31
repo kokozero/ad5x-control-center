@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 var AD5XLocales=typeof AD5XLocales==="undefined"?{}:AD5XLocales;
 AD5XLocales.pt={
+  "No se pudo conectar con la cámara. Comprueba que esté activa y en la red local.": "Não foi possível ligar à câmara. Verifique se está ativa na rede local.",
+  "La cámara no responde a tiempo. Cierra otros visores de cámara y vuelve a intentar.": "A câmara não respondeu a tempo. Feche outras aplicações de visualização e tente novamente.",
+  "La cámara no ofrece una ruta de vídeo compatible.": "A câmara não disponibiliza um endereço de vídeo compatível.",
+  "La cámara requiere autorización o ha denegado el acceso.": "A câmara exige autorização ou recusou o acesso.",
+  "La cámara respondió, pero no entregó una imagen JPEG válida.": "A câmara respondeu, mas não forneceu uma imagem JPEG válida.",
+  "La imagen de la cámara supera el límite de tamaño.": "A imagem da câmara excede o limite de tamanho.",
+  "La vista usa capturas JPEG o MJPEG locales (puerto 8080) solo mientras está abierta. La disponibilidad depende de la cámara y el firmware.": "A vista usa imagens JPEG ou MJPEG locais (porta 8080) apenas enquanto está aberta. A disponibilidade depende da câmara e do firmware.",
+
+  "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.": "Apenas monitorização: os controlos deste modelo ainda não foram verificados. Use o ecrã da impressora.",
+  "Impresora": "Impressora",
+  "Nombre de la impresora": "Nome da impressora",
+  "Añadir impresora": "Adicionar impressora",
+  "Detener todos": "Parar todas",
+  "Iniciar todos": "Iniciar todas",
+  "¿Eliminar esta impresora? ": "Remover esta impressora? ",
+  "Editar impresora": "Editar impressora",
+
   "Firmware ": "Firmware ",
   "PIN / Check Code (Printer ID)": "PIN / Check Code (Printer ID)",
   "Ayúdanos a mejorar": "Ajude a melhorar",
@@ -78,7 +95,8 @@ AD5XLocales.pt={
   "Cerrar ajustes": "Fechar ajustes",
   "Dirección IP local": "IP local",
   "Número de serie (SN)": "Número de série (SN)",
-  "Número completo de tu impresora": "Número completo da impressora",
+  "Tal como sale en el programa de la impresora, con SN incluido": "Exatamente como no software, incluindo SN",
+  "PIN guardado. Escríbelo solo para cambiarlo.": "PIN salvo. Digite só para alterá-lo.",
   "Código de vinculación": "Código de pareamento",
   "Ver": "Ver",
   "Ocultar": "Ocultar",
@@ -390,6 +408,7 @@ AD5XLocales.pt={
   "Gramos previstos": "Gramas previstas",
   "Gramos previstos IFS ": "Gramas previstas IFS ",
   "Según la última estimación de la impresora": "Última estimativa da impressora",
-  "En pausa · sin hora de fin": "Em pausa · sem hora de fim"
+  "En pausa · sin hora de fin": "Em pausa · sem hora de fim",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "O pré-aquecimento rápido ainda não foi verificado em impressoras com várias cabeças. Use o ecrã da impressora."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.pt;

@@ -1,0 +1,16 @@
+name: Feature request / Mejora
+description: Propose a community improvement.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What problem would this solve? / ¿Qué problema resolvería?
+      description: No personal information or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Suggested behavior / Comportamiento propuesto
+      description: Consider compatibility, privacy and safe physical control.

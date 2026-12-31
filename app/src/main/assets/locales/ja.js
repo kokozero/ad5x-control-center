@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 var AD5XLocales=typeof AD5XLocales==="undefined"?{}:AD5XLocales;
 AD5XLocales.ja={
+  "No se pudo conectar con la cámara. Comprueba que esté activa y en la red local.": "カメラに接続できません。カメラが有効でローカルネットワークに接続されているか確認してください。",
+  "La cámara no responde a tiempo. Cierra otros visores de cámara y vuelve a intentar.": "カメラの応答がタイムアウトしました。他のカメラビューアを閉じて再試行してください。",
+  "La cámara no ofrece una ruta de vídeo compatible.": "カメラに互換性のある動画エンドポイントがありません。",
+  "La cámara requiere autorización o ha denegado el acceso.": "カメラは認証を必要としているか、アクセスを拒否しました。",
+  "La cámara respondió, pero no entregó una imagen JPEG válida.": "カメラは応答しましたが、有効な JPEG 画像を返しませんでした。",
+  "La imagen de la cámara supera el límite de tamaño.": "カメラ画像がサイズ上限を超えています。",
+  "La vista usa capturas JPEG o MJPEG locales (puerto 8080) solo mientras está abierta. La disponibilidad depende de la cámara y el firmware.": "表示中のみローカルの JPEG または MJPEG 画像（ポート 8080）を取得します。利用可否はカメラとファームウェアによって異なります。",
+
+  "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.": "監視のみ：このモデルの操作はまだ検証されていません。プリンターの画面を使用してください。",
+  "Impresora": "プリンター",
+  "Nombre de la impresora": "プリンター名",
+  "Añadir impresora": "プリンターを追加",
+  "Detener todos": "すべて停止",
+  "Iniciar todos": "すべて開始",
+  "¿Eliminar esta impresora? ": "このプリンターを削除しますか？ ",
+  "Editar impresora": "プリンターを編集",
+
   "Firmware ": "Firmware ",
   "PIN / Check Code (Printer ID)": "PIN / Check Code (Printer ID)",
   "Ayúdanos a mejorar": "改善にご協力ください",
@@ -78,7 +95,8 @@ AD5XLocales.ja={
   "Cerrar ajustes": "設定を閉じる",
   "Dirección IP local": "ローカル IP",
   "Número de serie (SN)": "シリアル番号 (SN)",
-  "Número completo de tu impresora": "プリンターの完全な番号",
+  "Tal como sale en el programa de la impresora, con SN incluido": "ソフトの表示どおりに、SNも含めて入力",
+  "PIN guardado. Escríbelo solo para cambiarlo.": "PINは保存済みです。変更する場合のみ入力してください。",
   "Código de vinculación": "ペアリングコード",
   "Ver": "表示",
   "Ocultar": "非表示",
@@ -390,6 +408,7 @@ AD5XLocales.ja={
   "Gramos previstos": "予定量(g)",
   "Gramos previstos IFS ": "予定量(g) IFS ",
   "Según la última estimación de la impresora": "プリンターの最新推定値",
-  "En pausa · sin hora de fin": "一時停止・終了時刻不明"
+  "En pausa · sin hora de fin": "一時停止・終了時刻不明",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "複数ツールヘッドのプリンターでは、クイック予熱はまだ検証されていません。プリンターの画面を使用してください。"
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.ja;

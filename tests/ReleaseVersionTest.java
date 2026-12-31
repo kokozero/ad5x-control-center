@@ -10,10 +10,10 @@ public class ReleaseVersionTest {
         return new JSONObject().put("draft",draft).put("tag_name",tag).put("assets",assets);
     }
     public static void main(String[] args) throws Exception {
-        ck(ReleaseVersion.newer("v0.6.1-ce.2"),"later candidate");
-        ck(ReleaseVersion.newer("v0.6.1"),"stable newer than candidate");
+        ck(ReleaseVersion.newer("v0.7.0-ce.2"),"later candidate");
+        ck(ReleaseVersion.newer("v0.7.0"),"stable newer than candidate");
         ck(ReleaseVersion.newer("v0.10.0-ce.1"),"numeric comparison");
-        ck(!ReleaseVersion.newer("v0.5.0-ce.99"),"older");
+        ck(!ReleaseVersion.newer("v0.6.1-ce.99"),"older");
         ck(!ReleaseVersion.newer(ReleaseVersion.CURRENT),"same");
         for(String invalid:new String[]{"v0.6.0-ce.0","v01.2.3","v1.2.3-beta","v1.2.3-ce.1/other","https://bad.invalid/v9.0.0","v9999999.2.3"}){
             ck(ReleaseVersion.parse(invalid)==null,"reject malformed "+invalid);

@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 var AD5XLocales=typeof AD5XLocales==="undefined"?{}:AD5XLocales;
 AD5XLocales.ko={
+  "No se pudo conectar con la cámara. Comprueba que esté activa y en la red local.": "카메라에 연결할 수 없습니다. 카메라가 활성화되어 있고 로컬 네트워크에 연결되어 있는지 확인하세요.",
+  "La cámara no responde a tiempo. Cierra otros visores de cámara y vuelve a intentar.": "카메라 응답 시간이 초과되었습니다. 다른 카메라 뷰어를 닫고 다시 시도하세요.",
+  "La cámara no ofrece una ruta de vídeo compatible.": "카메라가 호환되는 영상 주소를 제공하지 않습니다.",
+  "La cámara requiere autorización o ha denegado el acceso.": "카메라에 인증이 필요하거나 접근이 거부되었습니다.",
+  "La cámara respondió, pero no entregó una imagen JPEG válida.": "카메라가 응답했지만 유효한 JPEG 이미지를 제공하지 않았습니다.",
+  "La imagen de la cámara supera el límite de tamaño.": "카메라 이미지가 크기 제한을 초과했습니다.",
+  "La vista usa capturas JPEG o MJPEG locales (puerto 8080) solo mientras está abierta. La disponibilidad depende de la cámara y el firmware.": "보기 화면이 열려 있을 때만 로컬 JPEG 또는 MJPEG 이미지(포트 8080)를 가져옵니다. 사용 가능 여부는 카메라와 펌웨어에 따라 달라집니다.",
+
+  "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.": "모니터링 전용: 이 모델의 제어 기능은 아직 검증되지 않았습니다. 프린터 화면을 사용하세요.",
+  "Impresora": "프린터",
+  "Nombre de la impresora": "프린터 이름",
+  "Añadir impresora": "프린터 추가",
+  "Detener todos": "모두 중지",
+  "Iniciar todos": "모두 시작",
+  "¿Eliminar esta impresora? ": "이 프린터를 삭제할까요? ",
+  "Editar impresora": "프린터 편집",
+
   "Firmware ": "Firmware ",
   "PIN / Check Code (Printer ID)": "PIN / Check Code (Printer ID)",
   "Ayúdanos a mejorar": "개선에 참여하기",
@@ -78,7 +95,8 @@ AD5XLocales.ko={
   "Cerrar ajustes": "설정 닫기",
   "Dirección IP local": "로컬 IP 주소",
   "Número de serie (SN)": "일련번호 (SN)",
-  "Número completo de tu impresora": "전체 프린터 일련번호",
+  "Tal como sale en el programa de la impresora, con SN incluido": "프린터 소프트웨어에 표시된 그대로, SN 포함",
+  "PIN guardado. Escríbelo solo para cambiarlo.": "PIN이 저장되었습니다. 변경할 때만 입력하세요.",
   "Código de vinculación": "페어링 코드",
   "Ver": "표시",
   "Ocultar": "숨기기",
@@ -390,6 +408,7 @@ AD5XLocales.ko={
   "Gramos previstos": "예상량(g)",
   "Gramos previstos IFS ": "예상량(g) IFS ",
   "Según la última estimación de la impresora": "프린터 최근 예상값",
-  "En pausa · sin hora de fin": "일시 정지 · 종료 시각 미상"
+  "En pausa · sin hora de fin": "일시 정지 · 종료 시각 미상",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "멀티 툴헤드 프린터에서는 빠른 예열이 아직 검증되지 않았습니다. 프린터 화면을 사용하세요."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.ko;

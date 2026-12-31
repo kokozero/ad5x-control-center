@@ -2,15 +2,15 @@
 let snapshotState="printing",connected=true,sends=0,accepted=false;
 const start=Date.now()-400000;
 let points=Array.from({length:25},(_,i)=>({t:start+i*15000,n:210+2*Math.sin(i/2),b:58}));
-const mockData={status:"printing",printFileName:"prueba.gcode",printProgress:0.42,estimatedTime:1800,estimatedRightWeight:83.5,printDuration:2400,printLayer:10,targetPrintLayer:30,rightTemp:210,rightTargetTemp:215,platTemp:58,platTargetTemp:60,printSpeedAdjust:100,coolingFanSpeed:45,firmwareVersion:"TEST",matlStationInfo:{slotInfos:[{slotId:1,hasFilament:true,materialName:"PETG",materialColor:"#35bd95"},{slotId:2,hasFilament:false},{slotId:3,hasFilament:false},{slotId:4,hasFilament:false}]}};
+const mockData={pid:"0026",status:"printing",printFileName:"prueba.gcode",printProgress:0.42,estimatedTime:1800,estimatedRightWeight:83.5,printDuration:2400,printLayer:10,targetPrintLayer:30,rightTemp:210,rightTargetTemp:215,platTemp:58,platTargetTemp:60,printSpeedAdjust:100,coolingFanSpeed:45,firmwareVersion:"TEST",matlStationInfo:{slotInfos:[{slotId:1,hasFilament:true,materialName:"PETG",materialColor:"#35bd95"},{slotId:2,hasFilament:false},{slotId:3,hasFilament:false},{slotId:4,hasFilament:false}]}};
 const sample=()=>points.push({t:Date.now(),n:210,b:58});sample();
 const historyMock=[{name:"Soporte Samsung.3mf",outcome:"completed",endedAt:Date.now()-1234567,elapsed:4300,estimatedGrams:80},{name:"Pieza prueba.3mf",outcome:"canceled",endedAt:Date.now()-4567890,elapsed:1250},{name:"Tapa.3mf",outcome:"unknown",endedAt:Date.now()-9876543,elapsed:2310}];
 window.NativePanel={
-getConfig:()=>JSON.stringify({ip:"192.168.1.50",serial:"SNTEST",pin:"TESTPIN",awake:true,alerts:true}),
+getConfig:()=>JSON.stringify({name:"AD5X prueba",ip:"192.168.1.50",serial:"SNTEST",hasPin:true,serialLocked:true,awake:true,alerts:true}),
 saveConfig:()=>"",forgetConfig:()=>{},
 getSnapshot:()=>JSON.stringify({enabled:true,running:true,latest:connected?{...mockData,status:snapshotState}:null,error:connected?"":"Sin conexión (simulado)",sampledAt:Date.now(),lastGoodAt:Date.now(),history:points,controlBusy:false,controlMessage:accepted?"Pausar · confirmado por lectura de estado.":"",controlLevel:accepted?"success":""}),
 setMonitoring:()=>{},getJobHistory:()=>JSON.stringify(historyMock),
-sendControl:(a,file,duration,at)=>{sends++;if(a!=="PAUSE"||file!=="prueba.gcode"||duration!==2400)return "Datos inválidos";accepted=true;snapshotState="pause";return ""}
+sendControl:(sn,a,file,duration,at)=>{sends++;if(sn!=="SNTEST"||a!=="PAUSE"||file!=="prueba.gcode"||duration!==2400)return "Datos inválidos";accepted=true;snapshotState="pause";return ""}
 };
 let testLang=location.hash.includes("en")?"en":"es",testView="normal";
 Object.assign(window.NativePanel,{getUiLanguage:()=>testLang,setUiLanguage:v=>{testLang=v;},getDashboardMode:()=>testView,setDashboardMode:v=>{testView=v;}});

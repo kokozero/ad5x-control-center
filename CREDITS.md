@@ -8,6 +8,10 @@ This is an independent project. The protocol is documented by community reverse-
 
 ## Community Contributors
 
+**Version 0.7**
+- [@pault1127-boop](https://github.com/pault1127-boop): Creator 5 Pro toolhead readings ([pull request 5](https://github.com/kokozero/ad5x-control-center/pull/5)).
+- MonkeySausage: multi-printer idea, serial number feedback, camera report and testing.
+
 **Local print statistics · Proposed**  
 A community member suggested keeping a local record of print counts, filament types and colours. We’ll investigate which details the printer or slicer can provide. Flash Studio integration remains an open question.
 

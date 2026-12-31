@@ -5,16 +5,16 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayDeque;
 
-/** Single process-local cache shared by the foreground service and the UI bridge. */
+/** Independent cache for one printer session. */
 final class MonitorState {
     private static final long WINDOW_MS=15*60*1000L;
-    private static final ArrayDeque<JSONObject> history=new ArrayDeque<>();
-    private static long epoch=0, lastGoodAt=0, sampledAt=0;
-    private static boolean running=false;
-    private static JSONObject latest=null;
-    private static String error="";
-    private static PendingControl command=null;
-    private static String controlMessage="",controlLevel="";
+    private final ArrayDeque<JSONObject> history=new ArrayDeque<>();
+    private long epoch=0, lastGoodAt=0, sampledAt=0;
+    private boolean running=false;
+    private JSONObject latest=null;
+    private String error="";
+    private PendingControl command=null;
+    private String controlMessage="",controlLevel="";
     static final class PendingControl {
         final long token,requestedAt;
         final ControlPolicy.Action action;
@@ -25,8 +25,8 @@ final class MonitorState {
             this.token=token;this.action=action;this.file=file;this.duration=duration;this.requestedAt=requestedAt;
         }
     }
-    private MonitorState() {}
-    static synchronized String requestControl(long token,ControlPolicy.Action action,String file,double duration,long shownAt){
+    MonitorState() {}
+    synchronized String requestControl(long token,ControlPolicy.Action action,String file,double duration,long shownAt){
         long now=System.currentTimeMillis();
         if(!isCurrent(token)||latest==null||now-sampledAt>15000||sampledAt>now)
             return "No hay una lectura reciente de la impresora.";
@@ -39,21 +39,21 @@ final class MonitorState {
         controlMessage=ControlPolicy.label(action)+" · comprobando estado actual…";controlLevel="pending";
         return "";
     }
-    static synchronized PendingControl pending(long token){
+    synchronized PendingControl pending(long token){
         return command!=null&&isCurrent(token)&&command.token==token?command:null;
     }
-    static synchronized boolean isPending(PendingControl p){return p!=null&&command==p&&isCurrent(p.token);}
-    static synchronized void sent(PendingControl p,boolean ack){
+    synchronized boolean isPending(PendingControl p){return p!=null&&command==p&&isCurrent(p.token);}
+    synchronized void sent(PendingControl p,boolean ack){
         if(!isPending(p))return;
         p.sentAt=System.nanoTime()/1000000L;
         controlMessage=ack?"Orden recibida por la impresora; comprobando el resultado…":"No se pudo confirmar el envío; comprobando el resultado…";
         controlLevel="pending";
     }
-    static synchronized void finish(PendingControl p,String msg,String level){
+    synchronized void finish(PendingControl p,String msg,String level){
         if(!isPending(p))return;
         command=null;controlMessage=msg;controlLevel=level;
     }
-    private static void observeCommand(JSONObject data){
+    private void observeCommand(JSONObject data){
         if(command==null||command.sentAt==0)return;
         if(ControlPolicy.verified(command.action,data,command.file,command.duration)){
             controlMessage=ControlPolicy.label(command.action)+" · confirmado por lectura de estado.";controlLevel="success";command=null;
@@ -61,14 +61,14 @@ final class MonitorState {
             controlMessage="Resultado no confirmado. Comprueba la pantalla física; no se ha repetido la orden.";controlLevel="error";command=null;
         }
     }
-    private static void abandon(){
+    private void abandon(){
         if(command!=null){controlMessage="Monitor interrumpido: resultado de la orden no confirmado. Consulta la impresora.";controlLevel="error";command=null;}
     }
 
-    static synchronized boolean isRunning(){return running;}
-    static synchronized boolean isCurrent(long token){return running && epoch==token;}
+    synchronized boolean isRunning(){return running;}
+    synchronized boolean isCurrent(long token){return running && epoch==token;}
 
-    static synchronized long begin(){
+    synchronized long begin(){
         abandon();
         epoch++;
         running=true;
@@ -77,7 +77,7 @@ final class MonitorState {
         error="";
         return epoch;
     }
-    static synchronized void clear(){
+    synchronized void clear(){
         abandon();
         controlMessage=controlLevel="";
         epoch++;
@@ -87,11 +87,11 @@ final class MonitorState {
         error="";
         history.clear();
     }
-    static synchronized void stop(long token){
+    synchronized void stop(long token){
         if(epoch!=token)return;
         stop();
     }
-    static synchronized void stop(){
+    synchronized void stop(){
         abandon();
         if(running && !history.isEmpty())try{history.addLast(new JSONObject().put("t",System.currentTimeMillis()).put("n",JSONObject.NULL).put("b",JSONObject.NULL));}catch(Exception ignored){}
         epoch++;
@@ -100,9 +100,24 @@ final class MonitorState {
         sampledAt=0;
         error="";
     }
-    static synchronized void startFailed(String message){
+    synchronized void startFailed(String message){
         stop();
         error=message;
+    }
+    /** The nozzle feeding the job: on multi-toolhead printers rightTemp mirrors toolhead 1, not the active one. */
+    static Object nozzle(JSONObject d){
+        if(ControlPolicy.multiToolhead(d)){
+            org.json.JSONArray temps=d.optJSONArray("nozzleTemps");
+            JSONObject station=d.optJSONObject("matlStationInfo");
+            double slotValue=station==null?0:station.optDouble("currentSlot",0);
+            int slot=(int)slotValue;
+            if(temps!=null&&slotValue==slot&&slot>=1&&slot<=temps.length()&&slot<=d.optInt("nozzleCnt",0)&&!(temps.opt(slot-1) instanceof Boolean)){
+                double n=temps.optDouble(slot-1,Double.NaN);
+                return Double.isFinite(n)&&n>=0&&n<=500?(Object)n:JSONObject.NULL;
+            }
+            return JSONObject.NULL; // active toolhead unknown: do not mislabel toolhead 1
+        }
+        return temperature(d,"rightTemp");
     }
     private static Object temperature(JSONObject d,String key){
         if(d==null || d.isNull(key))return JSONObject.NULL;
@@ -111,7 +126,7 @@ final class MonitorState {
         double n=d.optDouble(key,Double.NaN);
         return (Double.isNaN(n)||Double.isInfinite(n)||n<0||n>500)?JSONObject.NULL:n;
     }
-    static synchronized void record(long token, PrinterClient.Result result, long now){
+    synchronized void record(long token, PrinterClient.Result result, long now){
         if(!isCurrent(token))return;
         if(!history.isEmpty() && history.peekLast().optLong("t")>now)history.clear();
         sampledAt=now;
@@ -121,15 +136,15 @@ final class MonitorState {
         observeCommand(latest);
         try{
             history.addLast(new JSONObject().put("t",now)
-                .put("n",temperature(latest,"rightTemp")).put("b",temperature(latest,"platTemp")));
+                .put("n",nozzle(latest)).put("b",temperature(latest,"platTemp")));
         }catch(Exception ignored){}
         prune(now);
     }
-    private static void prune(long now){
+    private void prune(long now){
         while(!history.isEmpty() && (history.size()>400||history.peekFirst().optLong("t")<now-WINDOW_MS))
             history.removeFirst();
     }
-    static synchronized String snapshot(boolean enabled){
+    synchronized String snapshot(boolean enabled){
         long now=System.currentTimeMillis();
         prune(now);
         JSONArray points=new JSONArray();

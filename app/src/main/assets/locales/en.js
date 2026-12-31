@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 var AD5XLocales=typeof AD5XLocales==="undefined"?{}:AD5XLocales;
 AD5XLocales.en={
+  "No se pudo conectar con la cámara. Comprueba que esté activa y en la red local.": "Could not connect to the camera. Check that it is active and on the local network.",
+  "La cámara no responde a tiempo. Cierra otros visores de cámara y vuelve a intentar.": "Camera response timed out. Close other camera viewers and try again.",
+  "La cámara no ofrece una ruta de vídeo compatible.": "The camera does not provide a compatible video endpoint.",
+  "La cámara requiere autorización o ha denegado el acceso.": "The camera requires authorization or denied access.",
+  "La cámara respondió, pero no entregó una imagen JPEG válida.": "The camera responded but did not provide a valid JPEG image.",
+  "La imagen de la cámara supera el límite de tamaño.": "The camera image exceeds the size limit.",
+  "La vista usa capturas JPEG o MJPEG locales (puerto 8080) solo mientras está abierta. La disponibilidad depende de la cámara y el firmware.": "The view uses local JPEG or MJPEG frames (port 8080) only while open. Availability depends on camera and firmware.",
+
+  "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.": "Monitoring only: controls for this model have not yet been verified. Use the printer screen.",
+  "Impresora": "Printer",
+  "Nombre de la impresora": "Printer name",
+  "Añadir impresora": "Add printer",
+  "Detener todos": "Stop all",
+  "Iniciar todos": "Start all",
+  "¿Eliminar esta impresora? ": "Remove this printer? ",
+  "Editar impresora": "Edit printer",
+
   "Firmware ": "Firmware ",
   "PIN / Check Code (Printer ID)": "PIN / Check Code (Printer ID)",
   "Ayúdanos a mejorar": "Help us improve",
@@ -78,7 +95,8 @@ AD5XLocales.en={
   "Cerrar ajustes": "Close settings",
   "Dirección IP local": "Local IP address",
   "Número de serie (SN)": "Serial number (SN)",
-  "Número completo de tu impresora": "Your printer's full serial number",
+  "Tal como sale en el programa de la impresora, con SN incluido": "Exactly as shown in the printer software, including SN",
+  "PIN guardado. Escríbelo solo para cambiarlo.": "PIN saved. Type it only to change it.",
   "Código de vinculación": "Pairing code",
   "Ver": "Show",
   "Ocultar": "Hide",
@@ -390,6 +408,7 @@ AD5XLocales.en={
   "Gramos previstos": "Planned grams",
   "Gramos previstos IFS ": "Planned grams IFS ",
   "Según la última estimación de la impresora": "From the latest printer estimate",
-  "En pausa · sin hora de fin": "Paused · no finish time"
+  "En pausa · sin hora de fin": "Paused · no finish time",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "Quick preheat is not verified on multi-toolhead printers yet. Use the printer's screen."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.en;

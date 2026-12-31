@@ -27,6 +27,8 @@ The foreground monitor queries every ~3 seconds after success, ~5 seconds after 
 | matlStationInfo | IFS slot information if present |
 | estimatedRightWeight | Firmware-reported weight estimate, not a sensor measurement |
 | errorCode | Error indication when available |
+| pid | Model identifier as hexadecimal text. Commands are only enabled for 0x26 (AD5X); without it, for the AD5X model name or an IFS block |
+| nozzleCnt, nozzleTemps, nozzleTargetTemps | Per-toolhead readings on multi-toolhead models |
 
 Data fields or semantics may vary by firmware. The implementation uses bounded numeric checks and does not infer a successful job from loss of communication.
 
@@ -40,7 +42,7 @@ The app never starts a print, uploads G-code, sends arbitrary G-code, homes/move
 
 ## Optional camera
 
-A request to `http://<configured-private-ip>:8080/?action=snapshot` is attempted only while the camera tab is visible and enabled. A bounded JPEG response is expected. If available, users can explicitly open the local stream in their browser. This feature is not universally supported.
+While the camera tab is visible and enabled, the app requests one frame at a time from `http://<configured-private-ip>:8080`, trying `/?action=snapshot`, `/webcam/?action=snapshot`, `/?action=stream` and `/webcam/?action=stream`. It accepts a bounded JPEG or the first MJPEG frame, follows no redirects and sends no printer credentials. If available, users can explicitly open the local stream in their browser. This feature is not universally supported.
 
 ## References
 

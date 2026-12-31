@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 var AD5XLocales=typeof AD5XLocales==="undefined"?{}:AD5XLocales;
 AD5XLocales.nl={
+  "No se pudo conectar con la cámara. Comprueba que esté activa y en la red local.": "Kan geen verbinding maken met de camera. Controleer of deze actief is op het lokale netwerk.",
+  "La cámara no responde a tiempo. Cierra otros visores de cámara y vuelve a intentar.": "De camera reageerde niet op tijd. Sluit andere cameraviewers en probeer opnieuw.",
+  "La cámara no ofrece una ruta de vídeo compatible.": "De camera biedt geen compatibel video-eindpunt.",
+  "La cámara requiere autorización o ha denegado el acceso.": "De camera vereist autorisatie of heeft toegang geweigerd.",
+  "La cámara respondió, pero no entregó una imagen JPEG válida.": "De camera reageerde maar leverde geen geldige JPEG-afbeelding.",
+  "La imagen de la cámara supera el límite de tamaño.": "Het camerabeeld overschrijdt de maximale grootte.",
+  "La vista usa capturas JPEG o MJPEG locales (puerto 8080) solo mientras está abierta. La disponibilidad depende de la cámara y el firmware.": "De weergave gebruikt lokale JPEG- of MJPEG-beelden (poort 8080) alleen zolang ze geopend is. Beschikbaarheid hangt af van de camera en firmware.",
+
+  "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.": "Alleen bewaking: de bediening van dit model is nog niet geverifieerd. Gebruik het scherm van de printer.",
+  "Impresora": "Printer",
+  "Nombre de la impresora": "Printernaam",
+  "Añadir impresora": "Printer toevoegen",
+  "Detener todos": "Alles stoppen",
+  "Iniciar todos": "Alles starten",
+  "¿Eliminar esta impresora? ": "Deze printer verwijderen? ",
+  "Editar impresora": "Printer bewerken",
+
   "Firmware ": "Firmware ",
   "PIN / Check Code (Printer ID)": "PIN / Check Code (Printer ID)",
   "Ayúdanos a mejorar": "Help ons verbeteren",
@@ -78,7 +95,8 @@ AD5XLocales.nl={
   "Cerrar ajustes": "Instellingen sluiten",
   "Dirección IP local": "Lokaal IP-adres",
   "Número de serie (SN)": "Serienummer (SN)",
-  "Número completo de tu impresora": "Volledig serienummer",
+  "Tal como sale en el programa de la impresora, con SN incluido": "Precies zoals in de printersoftware, inclusief SN",
+  "PIN guardado. Escríbelo solo para cambiarlo.": "Pincode opgeslagen. Alleen invullen om te wijzigen.",
   "Código de vinculación": "Koppelcode",
   "Ver": "Tonen",
   "Ocultar": "Verbergen",
@@ -390,6 +408,7 @@ AD5XLocales.nl={
   "Gramos previstos": "Geplande grammen",
   "Gramos previstos IFS ": "Geplande grammen IFS ",
   "Según la última estimación de la impresora": "Laatste printerschatting",
-  "En pausa · sin hora de fin": "Gepauzeerd · einde onbekend"
+  "En pausa · sin hora de fin": "Gepauzeerd · einde onbekend",
+  "El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.": "Snel voorverwarmen is nog niet geverifieerd op printers met meerdere printkoppen. Gebruik het scherm van de printer."
 };
 if(typeof module!=="undefined")module.exports=AD5XLocales.nl;

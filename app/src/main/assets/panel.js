@@ -6,7 +6,7 @@ const native=typeof NativePanel!=="undefined"?NativePanel:null;
 const statusNames={ready:"Preparada",printing:"Imprimiendo",heating:"Calentando",busy:"Ocupada",pausing:"Pausando",pause:"En pausa",paused:"En pausa",canceling:"Cancelando",cancel:"Cancelada",completed:"Completada",error:"Error",calibrate_doing:"Calibrando",downloading:"Recibiendo archivo",sending:"Enviando datos",unzipping:"Extrayendo archivo"};
 const jobStates=new Set(["printing","heating","pausing","pause","paused","canceling","cancel","completed","error","busy"]);
 const WINDOW_MS=15*60*1000;
-let config={},mode="none",visible=true,timer=null,monitorRunning=false,history=[],last=null,demoTick=0,staleAt=0,liveRaw=null,liveSampledAt=0,controlBusy=false,controlMessage="",controlLevel="",localControlError="",localControlUntil=0,historySignature="";
+let config={},mode="none",visible=true,timer=null,monitorRunning=false,monitorEnabled=true,history=[],last=null,demoTick=0,staleAt=0,liveRaw=null,liveSampledAt=0,controlBusy=false,controlMessage="",controlLevel="",localControlError="",localControlUntil=0,historySignature="";
 
 function numeric(o,k){
   if(!o || !(k in o) || o[k]===null || o[k]==="" || typeof o[k]==="boolean") return null;
@@ -32,6 +32,36 @@ function slotModels(info){
     return {name:known&&!filled?"—":(typeof slot.materialName==="string"&&slot.materialName.trim()?slot.materialName:"—"),state:known?(filled?L.t("Cargado"):L.t("Vacío")):L.t("No informado"),color:known&&!filled?null:c,empty:known&&!filled};
   });
 }
+/* The printer reports its own model ("Creator 5 Pro", "AD5X"…): name the dashboard after it. */
+function printerModel(o){
+  if(typeof o.model!=="string")return "";
+  return o.model.replace(/^\s*flash\s*forge\s*/i,"").replace(/[^\p{L}\p{N} .+-]/gu,"").replace(/\s+/g," ").trim().slice(0,28);
+}
+function renderModel(model){
+  const name=model||"AD5X";
+  if($("printerModelName")&&$("printerModelName").textContent!==name)$("printerModelName").textContent=name;
+}
+/* Multi-toolhead printers (Flashforge Creator 5 Pro): rightTemp mirrors toolhead 1, so read every head from
+   nozzleTemps/nozzleTargetTemps and mark the one feeding the job (matlStationInfo.currentSlot, 1-based). */
+function multiToolhead(o){
+  return !!o&&(numeric(o,"nozzleCnt")>1||(Array.isArray(o.nozzleTemps)&&o.nozzleTemps.length>1)||/creator\s*5\s*pro/i.test(printerModel(o)));
+}
+/* Keep in step with ControlPolicy.controllable: commands are only verified on the AD5X (pid 0x26). */
+function controllable(o){
+  if(!o||multiToolhead(o))return false;
+  const pid=o.pid===null||o.pid===undefined?"":String(o.pid).trim();
+  if(pid)return typeof o.pid==="number"?o.pid===38:/^(0x)?0*26$/i.test(pid);
+  const model=typeof o.model==="string"?o.model.trim():"";
+  if(model)return /^(flash\s*forge\s*)?(ad5x|adventurer\s*5x)$/i.test(model);
+  return !!o.matlStationInfo&&typeof o.matlStationInfo==="object"&&!Array.isArray(o.matlStationInfo);
+}
+function toolheads(o){
+  const count=bounded(o,"nozzleCnt",2,8);
+  if(count===null||!Number.isInteger(count)||!Array.isArray(o.nozzleTemps))return null;
+  const targets=Array.isArray(o.nozzleTargetTemps)?o.nozzleTargetTemps:[];
+  const current=o.matlStationInfo&&typeof o.matlStationInfo==="object"?bounded(o.matlStationInfo,"currentSlot",1,count):null;
+  return Array.from({length:Math.min(count,o.nozzleTemps.length)},(_,i)=>({id:i+1,t:temp(o.nozzleTemps,i),target:temp(targets,i),active:current===i+1}));
+}
 function normalize(o){
   const state=typeof o.status==="string"?o.status.toLowerCase():"";
   const named=typeof o.printFileName==="string"&&o.printFileName.trim()!=="";
@@ -44,7 +74,26 @@ function normalize(o){
     nozzle:temp(o,"rightTemp"),nozzleTarget:temp(o,"rightTargetTemp"),bed:temp(o,"platTemp"),bedTarget:temp(o,"platTargetTemp"),
     speed:bounded(o,"printSpeedAdjust",0,500),fan:bounded(o,"coolingFanSpeed",0,100),
     error:typeof o.errorCode==="string"?o.errorCode.trim():"",firmware:typeof o.firmwareVersion==="string"?o.firmwareVersion:"",slots:slotModels(o.matlStationInfo)};
+  x.model=printerModel(o);
+  x.heads=toolheads(o);
+  const head=x.heads&&x.heads.find(h=>h.active);
+  if(head){x.nozzle=head.t;x.nozzleTarget=head.target;}
+  else if(multiToolhead(o)){x.nozzle=null;x.nozzleTarget=null;}
+  x.activeHead=head?head.id:null;
   return x;
+}
+function renderHeads(x){
+  const box=$("heads"),active=$("nozzleHead");
+  if(!box||!active)return;
+  active.textContent=x.activeHead?" T"+x.activeHead:"";
+  if(!x.heads){box.hidden=true;box.textContent="";return;}
+  box.hidden=false;box.textContent="";
+  for(const h of x.heads){
+    const chip=document.createElement("span");
+    chip.className="head"+(h.active?" active":"")+(h.target>0?" hot":"");
+    chip.textContent="T"+h.id+" "+(h.t===null?"—":Math.round(h.t)+"°")+(h.target>0?" → "+Math.round(h.target)+"°":"");
+    box.appendChild(chip);
+  }
 }
 function setConnection(kind,text,message,level=""){
   $("connection").className="connection "+kind;
@@ -55,6 +104,7 @@ function setConnection(kind,text,message,level=""){
 function renderEmpty(){
   liveRaw=null;liveSampledAt=0;refreshControls();
   for(const id of ["remaining","elapsed","layer","speed","nozzle","nozzleTarget","bed","bedTarget"])$(id).textContent="—";
+  renderModel("");renderHeads({heads:null,activeHead:null});
   $("fileName").textContent=L.t("Sin datos");
   $("jobState").textContent="—";$("jobState").className="state";
   $("progress").textContent="—";$("bar").style.width="0%";$("track").removeAttribute("aria-valuenow");
@@ -86,6 +136,7 @@ function display(raw,sampledAt=Date.now()){
   $("remaining").textContent=fmtDuration(x.remaining);$("elapsed").textContent=fmtDuration(x.elapsed);
   $("layer").textContent=x.layer===null||x.layers===null?"—":Math.round(x.layer)+" / "+Math.round(x.layers);
   $("speed").textContent=x.speed===null?"—":Math.round(x.speed)+" %";
+  renderModel(mode==="demo"?"":x.model);renderHeads(x);
   $("nozzle").textContent=formatTemp(x.nozzle);$("nozzleTarget").textContent=formatTemp(x.nozzleTarget);
   $("bed").textContent=formatTemp(x.bed);$("bedTarget").textContent=formatTemp(x.bedTarget);
   $("fan").textContent=L.t("Ventilador ")+(x.fan===null?"—":Math.round(x.fan)+" %");
@@ -145,10 +196,59 @@ function cleanHistory(points,now=Date.now()){
 function freshSnapshot(s,now=Date.now()){
   return !!(s&&s.running&&s.latest&&typeof s.latest==="object"&&Number.isFinite(s.sampledAt)&&s.sampledAt>0&&s.sampledAt<=now&&now-s.sampledAt<=15000);
 }
+let editingPrinter="",fleetSignature="",fleetRowsSignature="";
+function fleetText(es,en){const translated=L.t(es);return L.get()!=="es"&&translated===es?en:translated;}
+function renderFleet(){
+  if(!native||!$("fleet")||typeof native.getPrinters!=="function")return;
+  $("fleet").hidden=false;
+  $("printerSelectLabel").textContent=fleetText("Impresora","Printer");
+  $("printerNameLabel").textContent=fleetText("Nombre de la impresora","Printer name");
+  $("addPrinter").textContent="+ "+fleetText("Añadir impresora","Add printer");
+  let printers=[];try{printers=JSON.parse(native.getPrinters());}catch(_){}
+  if(!Array.isArray(printers))return;
+  const select=$("printerSelect"),selection=config.serial||"";
+  const sig=JSON.stringify(printers.map(p=>[p.serial,p.name]))+selection+L.get();
+  if(sig!==fleetSignature){
+    fleetSignature=sig;select.replaceChildren();
+    for(const p of printers){const opt=document.createElement("option");opt.value=p.serial;opt.textContent=p.name;select.append(opt);}
+    select.value=selection;select.disabled=!printers.length;
+  }
+  const rows=$("fleetRows");
+  const rowSig=JSON.stringify(printers.map(p=>{const s=p.state||{},d=freshSnapshot(s)?normalize(s.latest):null;return [p.serial,p.name,p.ip,s.enabled,s.error,d&&d.state,d&&d.progress,d&&Math.round(d.nozzle),d&&Math.round(d.bed)];}))+selection+L.get();
+  if(rowSig===fleetRowsSignature)return;fleetRowsSignature=rowSig;rows.replaceChildren();
+  for(const p of printers){
+    const s=p.state||{},fresh=freshSnapshot(s),d=fresh?normalize(s.latest):null;
+    const card=document.createElement("button"),title=document.createElement("strong"),status=document.createElement("small");
+    card.type="button";card.className="fleet-card"+(p.serial===selection?" selected":"");card.setAttribute("aria-pressed",String(p.serial===selection));
+    title.textContent=p.name;
+    status.textContent=d?L.t(statusNames[d.state]||d.state||"Desconocido"):s.enabled===false?L.t("Monitor detenido"):s.error?L.t("Sin conexión"):L.t("Conectando");
+    card.append(title,status);
+    if(d){
+      const detail=document.createElement("small");detail.textContent=(d.progress===null?"":Math.round(d.progress*100)+" % · ")+formatTemp(d.nozzle)+" / "+formatTemp(d.bed);card.append(detail);
+      if(d.progress!==null){const bar=document.createElement("progress");bar.max=100;bar.value=d.progress*100;card.append(bar);}
+    }
+    card.addEventListener("click",()=>choosePrinter(p.serial));rows.append(card);
+  }
+}
+function reloadPrinter(){
+  if(typeof stopCamera==="function")stopCamera();
+  for(const id of ["controls","jobHistory","workshop"])if($(id).open)$(id).close();
+  try{config=JSON.parse(native.getConfig());}catch(_){config={};}
+  historySignature="";fleetSignature="";fleetRowsSignature="";
+  if(typeof resetFilamentCheck==="function")resetFilamentCheck();
+  if(typeof loadWorkshop==="function")loadWorkshop();
+  if(config.serial)live();else goNone();
+  renderFleet();
+}
+function choosePrinter(sn){
+  if(!native||!sn)return;
+  if(native.selectPrinter(sn))reloadPrinter();
+}
 function poll(){
   if(!visible||mode==="none")return;
+  renderFleet();
   if(mode==="demo"){display(makeDemo(demoTick++));refreshControls();schedule(3000);return;}
-  try{applySnapshot(JSON.parse(native.getSnapshot()));}
+  try{applySnapshot(JSON.parse(native.getSnapshot(config.serial||"")));}
   catch(_){showError(L.t("No se pudo leer el estado del monitor."));}
   if($("jobHistory").open)renderHistory();
   schedule(1500);
@@ -157,11 +257,11 @@ function applySnapshot(s){
   if(!s||typeof s!=="object")throw new Error(L.t("Respuesta vacía"));
   history=cleanHistory(s.history);
   staleAt=Number.isFinite(s.lastGoodAt)?s.lastGoodAt:0;
-  monitorRunning=s.running===true;
+  monitorRunning=s.running===true;monitorEnabled=s.enabled!==false;
   controlBusy=s.controlBusy===true;controlMessage=typeof s.controlMessage==="string"?s.controlMessage:"";controlLevel=typeof s.controlLevel==="string"?s.controlLevel:"";
   if(localControlError&&Date.now()<localControlUntil&&!controlBusy){controlMessage=localControlError;controlLevel="error";}
   $("monitorButton").hidden=false;
-  $("monitorButton").textContent=monitorRunning?L.t("Detener monitor"):L.t("Iniciar monitor");
+  $("monitorButton").textContent=s.enabled!==false?fleetText("Detener todos","Stop all"):fleetText("Iniciar todos","Start all");
   if(freshSnapshot(s)){liveRaw=s.latest;liveSampledAt=s.sampledAt;display(s.latest,s.sampledAt);refreshControls();return;}
   last=null;renderEmpty();
   if(staleAt>0)$("updated").textContent=L.t("Última lectura · ")+new Date(staleAt).toLocaleTimeString(L.locale());
@@ -197,16 +297,18 @@ if(typeof window!=="undefined")window.panelVisibility=function(active){
   if(mode!=="none")poll();
   if($("jobHistory").open)renderHistory();
 };
-function openSettings(){
+function openSettings(add=false){
   if(!native)return;
   try{config=JSON.parse(native.getConfig());}catch(_){config={};}
-  $("ip").value=config.ip||"";$("serial").value=config.serial||"";$("pin").value=config.pin||"";
+  const fresh=add===true;editingPrinter=fresh?"":config.serial||"";
+  $("settings").querySelector("h2").textContent=editingPrinter?L.t("Conectar impresora"):fleetText("Añadir impresora","Add printer");
+  $("printerName").value=fresh?"":config.name||"AD5X";$("ip").value=fresh?"":config.ip||"";$("serial").value=fresh?"":config.serial||"";$("serial").readOnly=!!editingPrinter&&config.serialLocked===true;$("pin").value="";const saved=!fresh&&!!config.hasPin;$("pin").required=!saved;$("pin").placeholder=L.t(saved?"PIN guardado. Escríbelo solo para cambiarlo.":"Código de vinculación");$("forgetConfig").hidden=!editingPrinter;
   $("pin").type="password";$("showPin").textContent=L.t("Ver");$("awake").checked=config.awake!==false;$("alerts").checked=config.alerts!==false;
   $("formError").textContent="";$("settings").showModal();
 }
 const controlLabels={PAUSE:"Pausar la impresión",RESUME:"Reanudar la impresión",CANCEL:"Cancelar la impresión",PLA:"Precalentar PLA (extrusor 210 °C y cama 50 °C)",PETG:"Precalentar PETG (extrusor 235 °C y cama 60 °C)",TPU:"Precalentar TPU (extrusor 230 °C y cama 40 °C)",COOL:"Apagar los calentadores"};
 function commandAllowed(action,d){
-  if(!d)return false;
+  if(!controllable(d))return false;
   const s=typeof d.status==="string"?d.status.toLowerCase():"";
   const name=typeof d.printFileName==="string"?d.printFileName.trim():"";
   const p=s==="pause"||s==="paused";
@@ -224,13 +326,13 @@ function refreshControls(){
   if(typeof document==="undefined"||!$("controlsButton"))return;
   $("controlsButton").disabled=!native||mode==="none"||mode==="demo";
   const ready=!!(native&&mode==="live"&&liveRaw&&Date.now()-liveSampledAt<=15000);
-  $("controlDevice").textContent=ready?(L.t(statusNames[String(liveRaw.status).toLowerCase()]||"Estado desconocido"))+(liveRaw.printFileName?" · "+liveRaw.printFileName:""):L.t("Sin lectura reciente · acciones bloqueadas");
+  $("controlDevice").textContent=ready?((config.name||config.serial)+" · "+L.t(statusNames[String(liveRaw.status).toLowerCase()]||"Estado desconocido"))+(liveRaw.printFileName?" · "+liveRaw.printFileName:""):L.t("Sin lectura reciente · acciones bloqueadas");
   for(const btn of document.querySelectorAll("[data-command]"))btn.disabled=!ready||controlBusy||!commandAllowed(btn.dataset.command,liveRaw);
   if($("currentSpeed"))$("currentSpeed").textContent=ready&&numeric(liveRaw,"printSpeedAdjust")!==null?numeric(liveRaw,"printSpeedAdjust")+" %":"—";
   if($("currentFan"))$("currentFan").textContent=ready&&numeric(liveRaw,"coolingFanSpeed")!==null?numeric(liveRaw,"coolingFanSpeed")+" %":"—";
   if(typeof updatePresetLabels==="function")updatePresetLabels();
   const el=$("controlStatus");
-  el.textContent=L.nativeText(controlMessage)||(ready?L.t("Selecciona una acción."):L.t("Conecta el monitor para habilitar las acciones."));
+  el.textContent=L.nativeText(controlMessage)||(ready&&!controllable(liveRaw)?L.t("Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora."):ready?L.t("Selecciona una acción."):L.t("Conecta el monitor para habilitar las acciones."));
   el.className="control-status "+(["pending","success","error"].includes(controlLevel)?controlLevel:"");
 }
 function sendCommand(a){
@@ -244,12 +346,12 @@ function sendCommand(a){
   }else if(["PLA","PETG","TPU"].includes(a)&&typeof activeProfile==="function"){
     const p=activeProfile(a);actual=a+":"+p.n+":"+p.b;label=L.t("Precalentar ")+a+L.t(" (extrusor ")+p.n+L.t(" °C y cama ")+p.b+" °C)";
   }
-  let prompt=label+"?";
+  const target=config.serial||"";let prompt=(config.name||target)+" · "+label+"?";
   if(["PAUSE","RESUME","CANCEL","SPEED","FAN"].includes(a))prompt+=("\n"+L.t("Trabajo: "))+name+(a==="CANCEL"?("\n"+L.t("La impresión se perderá.")):"");
   else if(a!=="COOL")prompt+=("\n"+L.t("Comprueba las temperaturas de tu filamento y permanece junto a la impresora. Apaga los calentadores cuando termines."));
   if(!confirm(prompt))return;
   try{
-    const error=native.sendControl(actual,name,elapsed===null?-1:elapsed,shownAt);
+    const error=native.sendControl(target,actual,name,elapsed===null?-1:elapsed,shownAt);
     if(error){localControlError=controlMessage=error;localControlUntil=Date.now()+10000;controlLevel="error";refreshControls();}
     else{localControlError="";localControlUntil=0;controlBusy=true;controlMessage=L.t("Comprobando estado y enviando orden…");controlLevel="pending";refreshControls();poll();}
   }catch(_){localControlError=controlMessage=L.t("No se pudo confirmar la solicitud. Comprueba el estado de la impresora.");localControlUntil=Date.now()+10000;controlLevel="error";refreshControls();}
@@ -278,7 +380,8 @@ function renderHistory(){
 function init(){
   $("aboutButton").addEventListener("click",()=>$("aboutDialog").showModal());
   $("closeAbout").addEventListener("click",()=>$("aboutDialog").close());
-  $("settingsButton").addEventListener("click",openSettings);
+  $("settingsButton").addEventListener("click",()=>openSettings(false));
+  $("addPrinter").addEventListener("click",()=>openSettings(true));$("printerSelect").addEventListener("change",()=>choosePrinter($("printerSelect").value));
   $("controlsButton").addEventListener("click",()=>{
     if(liveRaw){for(const [id,key,min,max] of [["speedInput","printSpeedAdjust",50,150],["fanInput","coolingFanSpeed",0,100]]){const n=numeric(liveRaw,key);if(n!==null&&n>=min&&n<=max)$(id).value=Math.round(n);}}
     refreshControls();$("controls").showModal();
@@ -287,28 +390,29 @@ function init(){
   for(const btn of document.querySelectorAll("[data-command]"))btn.addEventListener("click",()=>sendCommand(btn.dataset.command));
   $("historyButton").addEventListener("click",()=>{renderHistory();$("jobHistory").showModal();});
   $("closeHistory").addEventListener("click",()=>$("jobHistory").close());
-  $("monitorButton").addEventListener("click",()=>{if(mode==="live"&&native){try{native.setMonitoring(!monitorRunning);poll();}catch(_){showError(L.t("No se pudo cambiar el estado del monitor."));}}});
+  $("monitorButton").addEventListener("click",()=>{if(mode==="live"&&native){try{native.setMonitoring(!monitorEnabled);poll();}catch(_){showError(L.t("No se pudo cambiar el estado del monitor."));}}});
   $("closeSettings").addEventListener("click",()=>$("settings").close());
   $("showPin").addEventListener("click",()=>{const p=$("pin");p.type=p.type==="password"?"text":"password";$("showPin").textContent=p.type==="password"?L.t("Ver"):L.t("Ocultar");});
+  $("serial").addEventListener("change",()=>{$("serial").value=$("serial").value.trim().toUpperCase();});
   $("configForm").addEventListener("submit",e=>{
     e.preventDefault();if(!native)return;
     const ip=$("ip").value.trim(),serial=$("serial").value.trim(),pin=$("pin").value.trim(),awake=$("awake").checked,alerts=$("alerts").checked;
-    let err;try{err=native.saveConfig(ip,serial,pin,awake,alerts);}catch(_){err=L.t("No se pudo guardar la configuración.");}
+    let err;try{err=native.saveConfig(editingPrinter,$("printerName").value.trim(),ip,serial,pin,awake,alerts);}catch(_){err=L.t("No se pudo guardar la configuración.");}
     if(err){$("formError").textContent=L.nativeText(err);return;}
-    config={ip,serial,pin,awake,alerts};if(typeof resetFilamentCheck==="function")resetFilamentCheck();if(typeof loadWorkshop==="function")loadWorkshop();$("pin").value="";$("settings").close();live();
+     $("pin").value="";$("settings").close();reloadPrinter();
   });
-  $("forgetConfig").addEventListener("click",()=>{if(!native)return;if(!confirm(L.t("¿Eliminar de esta tablet la IP, número de serie y PIN guardados?")))return;native.forgetConfig();config={};if(typeof resetFilamentCheck==="function")resetFilamentCheck();if(typeof loadWorkshop==="function")loadWorkshop();$("pin").value="";$("settings").close();goNone();});
-  $("demoButton").addEventListener("click",()=>{if(mode==="demo"&&native){if(config.ip&&config.serial&&config.pin)live();else goNone();}else startDemo();});
+  $("forgetConfig").addEventListener("click",()=>{if(!native||!editingPrinter)return;if(!confirm(fleetText("¿Eliminar esta impresora? ","Remove this printer? ")+$("printerName").value))return;if(!native.forgetConfig(editingPrinter))return;$("pin").value="";$("settings").close();reloadPrinter();});
+  $("demoButton").addEventListener("click",()=>{if(mode==="demo"&&native){if(config.serial)live();else goNone();}else startDemo();});
   window.addEventListener("resize",drawChart);
   window.addEventListener("ad5xlang",()=>{
     $("demoButton").textContent=L.t(mode==="demo"?(native?"Salir de demo":"Reiniciar demo"):"Demostración");
-    if(mode==="none")goNone();else poll();
+    if(mode==="none")goNone();else poll();renderFleet();
     if($("jobHistory").open)renderHistory();
     if(!native){$("settingsButton").title=L.t("La conexión real solo funciona dentro de la aplicación Android");$("subtitle").textContent=L.t("Vista previa en navegador · solo simulación");}
   });
   if(native){
     try{config=JSON.parse(native.getConfig());}catch(_){config={};}
-    if(config.ip&&config.serial&&config.pin)live();else goNone();
+    if(config.serial)live();else goNone();renderFleet();
   }else{
     $("settingsButton").disabled=true;$("settingsButton").title=L.t("La conexión real solo funciona dentro de la aplicación Android");
     $("subtitle").textContent=L.t("Vista previa en navegador · solo simulación");startDemo();

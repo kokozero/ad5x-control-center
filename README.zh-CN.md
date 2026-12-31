@@ -1,8 +1,10 @@
-# AD5X Control Center 社区版
+# Nexo Print Control 社区版
 
-## [⬇ 下载安卓版 APK](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.1-ce.1/AD5X-Control-Center-Community-v0.6.1-ce.1.apk)
+原名 AD5X Control Center。应用和签名不变，可直接覆盖安装。APK 文件沿用原名称，以便更新提醒继续正常工作。
 
-**v0.6.1-ce.1** · 预发布版 · Android 8.0+ · [查看所有版本](https://github.com/kokozero/ad5x-control-center/releases)
+## [⬇ 下载安卓版 APK](https://github.com/kokozero/ad5x-control-center/releases/download/v0.7.0-ce.1/AD5X-Control-Center-Community-v0.7.0-ce.1.apk)
+
+**v0.7.0-ce.1** · 预发布版 · Android 8.0+ · [查看所有版本](https://github.com/kokozero/ad5x-control-center/releases)
 
 [English](README.md) · [Español](README.es.md) · 简体中文
 
@@ -11,6 +13,8 @@
 首次使用时默认采用 Android 系统语言，不支持时使用英语。手动选择的语言优先，并保存在本机。
 
 将闲置的 Android 手机或平板变成闪铸 AD5X 的本地监控面板。独立开源项目，与闪铸无隶属关系。采用 GPL-3.0-only 许可证。
+
+0.7 版可管理最多 12 台打印机。仅 AD5X 可发送控制命令，其他型号（包括 Creator 5 Pro）仅供监控。
 
 ## 社区贡献者
 
@@ -23,7 +27,7 @@
 1. 在 [GitHub 发布页](https://github.com/kokozero/ad5x-control-center/releases) 找到所需版本，展开 **Assets**，选择以 .apk 结尾的文件。请核对同一版本的 SHA-256 校验值。预发布版本仍在测试中。
 2. 在 Android 8.0 或更高版本的设备上安装。已有同一签名的社区版时可直接更新，无需卸载。
 3. 在 AD5X 上开启仅局域网模式，将手机或平板与打印机连接到同一可信的局域网。无需修改固件。
-4. 点击顶部的语言选择器，选择「简体中文」。点击「设置」，输入打印机的局域网 IP 地址、序列号和配对码，点击「保存并连接」。
+4. 点击顶部的语言选择器，选择「简体中文」。点击「设置」，输入打印机的局域网 IP 地址、序列号（与显示内容完全一致，包括 SN 前缀）和配对码，点击「保存并连接」。
 5. 核对温度和打印状态。如需接收打印提醒，请允许通知。也可在未连接打印机时选择「演示」查看模拟数据。
 
 ## 安全和隐私

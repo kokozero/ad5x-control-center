@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0-ce.1 — community pre-release
+
+- New name: Nexo Print Control. Same application ID, storage and signing certificate, so it updates in place.
+- Several printers: up to 12 named printers with separate connection, history, workshop and alerts, and a combined overview. Suggested by MonkeySausage.
+- Creator 5 Pro: read-only toolhead temperatures and active toolhead, based on work by @pault1127-boop. Not yet tested on Android with a real printer.
+- Camera: also tries the /webcam/ and MJPEG routes on port 8080, with clearer diagnostics. Fixes the camera that MonkeySausage reported as not detected.
+- Printer commands are only enabled on a printer that identifies itself as an AD5X. Every other or unidentified model is monitoring-only.
+- PINs are encrypted with the Android Keystore, including those saved by earlier versions, and are no longer sent to the settings page. Leave the PIN blank when editing a printer to keep it.
+- Serial numbers are converted to capital letters when a printer is added, and can be corrected while that printer has no history or workshop data.
+- One damaged entry no longer hides the other saved printers.
+- GitHub Actions workflow for all tests, and a Windows build script. Android versionCode 14.
+
 ## 0.6.1-ce.1
 
 - Added French, German, Portuguese, Italian, Japanese, Polish, Dutch and Korean to the three existing interface languages.

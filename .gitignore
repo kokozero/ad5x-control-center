@@ -1,3 +1,4 @@
+# Build and IDE artefacts
 .gradle/
 .idea/
 **/build/
@@ -5,6 +6,7 @@ build-direct/
 local.properties
 *.iml
 .DS_Store
+# Never commit credentials or signing material
 .env
 .env.*
 *.jks
@@ -17,6 +19,9 @@ local.properties
 *signing.properties
 signing/
 private/
+# Release assets belong in GitHub Releases
 *.apk
 *.aab
 *.idsig
+ios/build-dev/
+ios/*.xcodeproj/

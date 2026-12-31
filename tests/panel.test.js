@@ -37,7 +37,14 @@ assert.equal(freshSnapshot({running:true,latest:{status:"printing"},sampledAt:no
 assert.equal(freshSnapshot({running:true,latest:{status:"printing"},sampledAt:now-16000},now),false);
 assert.equal(freshSnapshot({running:false,latest:{status:"printing"},sampledAt:now-1000},now),false);
 console.log("Pruebas de historial nativo, huecos y frescura: OK");
-const {commandAllowed}=require("../app/src/main/assets/panel.js");
+const panel=require("../app/src/main/assets/panel.js"),commandAllowed=(a,d)=>panel.commandAllowed(a,{pid:"0026",...d});
+for(const pid of ["0026","26","0x0026",38])assert.equal(commandAllowed("PLA",{status:"ready",pid}),true,"AD5X "+pid);
+for(const pid of ["0023","0024","38","0029",36,26,"x"])assert.equal(commandAllowed("PLA",{status:"ready",pid}),false,"read-only "+pid);
+assert.equal(commandAllowed("PLA",{status:"ready",pid:"0024",model:"AD5X"}),false);
+assert.equal(panel.commandAllowed("PLA",{status:"ready"}),false);
+assert.equal(panel.commandAllowed("PLA",{status:"ready",model:"Adventurer 5M Pro",matlStationInfo:{}}),false);
+assert.equal(panel.commandAllowed("PLA",{status:"ready",model:"Flashforge AD5X"}),true);
+assert.equal(panel.commandAllowed("PLA",{status:"ready",matlStationInfo:{}}),true);
 assert.equal(commandAllowed("PAUSE",{status:"printing",printFileName:"file.3mf"}),true);
 assert.equal(commandAllowed("RESUME",{status:"printing",printFileName:"file.3mf"}),false);
 assert.equal(commandAllowed("RESUME",{status:"pause",printFileName:"file.3mf",errorCode:"E001"}),false);
@@ -46,3 +53,37 @@ assert.equal(commandAllowed("PLA",{status:"printing"}),false);
 assert.equal(commandAllowed("COOL",{status:"heating"}),false);
 assert.equal(commandAllowed("COOL",{status:"heating",printProgress:0,printDuration:0}),true);
 console.log("Pruebas de botones y bloqueos según estado: OK");
+{
+  // Creator 5 Pro: four toolheads, rightTemp mirrors toolhead 1 while the job runs on toolhead 3
+  const c5={status:"printing",printFileName:"part.3mf",printProgress:.3,nozzleCnt:4,rightTemp:196,rightTargetTemp:110,
+    nozzleTemps:[196,31,229,33],nozzleTargetTemps:[110,0,230,0],platTemp:55,platTargetTemp:55,
+    matlStationInfo:{currentSlot:3,slotInfos:[{slotId:1,hasFilament:true,materialName:"PLA"},{slotId:3,hasFilament:true,materialName:"SILK"}]}};
+  const y=normalize(c5);
+  assert.equal(y.heads.length,4);
+  assert.equal(y.activeHead,3);
+  assert.equal(y.nozzle,229);
+  assert.equal(y.nozzleTarget,230);
+  assert.deepEqual(y.heads.map(h=>h.active),[false,false,true,false]);
+  assert.equal(normalize({...c5,matlStationInfo:{currentSlot:9}}).nozzle,null);
+  assert.equal(normalize({...c5,nozzleTemps:"x"}).heads,null);
+  assert.equal(normalize({status:"ready",rightTemp:30}).heads,null);
+  assert.equal(commandAllowed("PLA",{status:"ready",nozzleCnt:4}),false);
+  assert.equal(commandAllowed("PLA",{status:"ready"}),true);
+  assert.equal(commandAllowed("COOL",{status:"ready",nozzleCnt:4}),false);
+  // The native guard's message must reach every interface language, not only Spanish
+  const I=require("../app/src/main/assets/i18n.js");
+  const blocked="El precalentamiento rápido aún no está verificado en impresoras con varios cabezales. Usa la pantalla de la impresora.";
+  for(const lang of ["en","zh","fr","de","pt","it","ja","pl","nl","ko"]){I.set(lang,false);assert.notEqual(I.nativeText(blocked),blocked,lang);}
+  I.set("es",false);
+  console.log("Pruebas de varios cabezales (Creator 5 Pro): OK");
+}
+{
+  assert.equal(normalize({status:"ready",model:"Creator 5 Pro"}).model,"Creator 5 Pro");
+  assert.equal(normalize({status:"ready",model:"Flashforge AD5X"}).model,"AD5X");
+  assert.equal(normalize({status:"ready",model:"<img src=x>"}).model,"img srcx");
+  assert.equal(normalize({status:"ready"}).model,"");
+  console.log("Pruebas del nombre del modelo: OK");
+}
+
+assert.equal(commandAllowed("PAUSE",{status:"printing",printFileName:"test",model:"Creator 5 Pro"}),false);
+assert.equal(commandAllowed("PLA",{status:"ready",nozzleCnt:9}),false);

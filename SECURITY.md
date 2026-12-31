@@ -10,8 +10,10 @@ Do not publish your printer SN/PIN, IP layout, saved preferences, release keys, 
 
 ## Boundaries / Límites
 
-- Current release candidate: 0.6.0-ce.1; experimental community build. No guarantee of security support or response times.
+- Current public pre-release: 0.7.0-ce.1; experimental community build. No guarantee of security support or response times.
 - LAN HTTP is unencrypted by design of the printer protocol. Keep it private and trusted; do not expose printer ports.
+- Commands are only enabled when the printer identifies itself as an AD5X. Every other model is monitoring-only until its commands are verified on real hardware.
+- Printer PINs are encrypted at rest with an Android Keystore key and are never sent to the page. They still travel unencrypted over the LAN to the printer. If encryption is unavailable during an update, PINs already saved stay as they were so no printer is lost.
 - Commands can affect physical hardware. Never rely on this app as an emergency stop or safety monitor.
 - APKs from untrusted sources may differ from the community release. Verify the SHA-256 and signing certificate.
 - Private signing keys are stored separately and must never be committed or shared in an issue.

@@ -22,14 +22,18 @@ public class MainActivity extends Activity {
     private static final String PAGE = "file:///android_asset/index.html";
     private WebView web;
     private final java.util.concurrent.ExecutorService camera=java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final CameraClient cameraClient=new CameraClient();
+    private final java.util.concurrent.atomic.AtomicInteger cameraEpoch=new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.concurrent.atomic.AtomicBoolean cameraBusy=new java.util.concurrent.atomic.AtomicBoolean(false);
     private SharedPreferences prefs;
     private SharedPreferences appearance;
     private UpdateChecker updates;
     private volatile boolean visible=false;
+    private volatile long selectionGeneration=0;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("local_printer", MODE_PRIVATE);
+        PrinterProfiles.secure(prefs);
         appearance=getSharedPreferences("appearance", MODE_PRIVATE);
         updates=new UpdateChecker(getSharedPreferences("release_check", MODE_PRIVATE));
         getWindow().setStatusBarColor(Color.parseColor("#101820"));
@@ -60,7 +64,7 @@ public class MainActivity extends Activity {
         super.onResume();
         visible=true;
         if(prefs.getBoolean("monitorEnabled",true)&&configured()){
-            startMonitor(false);
+            startMonitor(true);
             maybeRequestNotifications();
         }
         if (web != null) { web.onResume(); web.evaluateJavascript("window.panelVisibility && window.panelVisibility(true)", null); }
@@ -77,17 +81,16 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
     private boolean configured(){
-        return PrinterClient.localIp(prefs.getString("ip","")) &&
-            PrinterClient.credentials(prefs.getString("serial",""),prefs.getString("pin",""));
+        return PrinterProfiles.find(prefs,prefs.getString("serial",""))!=null;
     }
     private void startMonitor(boolean restart){
         if(!visible||!configured()||!prefs.getBoolean("monitorEnabled",true))return;
-        if(!restart&&MonitorState.isRunning())return;
+        if(!restart&&MonitorService.running())return;
         try{ startForegroundService(new Intent(this,MonitorService.class)); }
-        catch(RuntimeException ex){ MonitorState.startFailed("Android no ha permitido iniciar el monitor. Pulsa Iniciar monitor para reintentarlo."); }
+        catch(RuntimeException ex){ MonitorService.failed("Android no ha permitido iniciar el monitor. Pulsa Iniciar monitor para reintentarlo."); }
     }
     private void stopMonitor(){
-        MonitorState.stop();
+
         stopService(new Intent(this,MonitorService.class));
     }
     private void maybeRequestNotifications(){
@@ -162,35 +165,51 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String getConfig() {
             try {
-                return new JSONObject().put("ip", prefs.getString("ip",""))
-                    .put("serial", prefs.getString("serial","")).put("pin",prefs.getString("pin",""))
-                    .put("awake",prefs.getBoolean("awake",true)).put("alerts",prefs.getBoolean("alertsEnabled",true)).toString();
+                PrinterProfiles.Profile p=PrinterProfiles.find(prefs,prefs.getString("serial",""));
+                JSONObject data=p==null?new JSONObject().put("name","AD5X"):p.json().put("hasPin",!p.pin.isEmpty()).put("serialLocked",MonitorService.hasData(MainActivity.this,p.sn));
+                return data.put("awake",prefs.getBoolean("awake",true)).put("alerts",prefs.getBoolean("alertsEnabled",true)).toString();
             } catch (Exception ex) { return "{}"; }
         }
-        @JavascriptInterface public String saveConfig(String ip, String sn, String pin, boolean awake, boolean alerts) {
-            ip = ip.trim(); sn = sn.trim(); pin = pin.trim();
-            if (!PrinterClient.localIp(ip)) return "Introduce una IP privada IPv4 válida (por ejemplo 192.168.1.50).";
-            if (!PrinterClient.credentials(sn,pin)) return "Introduce el número de serie y el PIN completos.";
-            final boolean changed=!ip.equals(prefs.getString("ip",""))||!sn.equals(prefs.getString("serial",""))||!pin.equals(prefs.getString("pin",""));
-            boolean saved = prefs.edit().putString("ip",ip).putString("serial",sn).putString("pin",pin)
-                .putBoolean("awake",awake).putBoolean("alertsEnabled",alerts).putBoolean("monitorEnabled",true).commit();
-            if (!saved) return "No se pudo guardar la configuración.";
-            if(changed)MonitorState.clear();
-            final boolean keep = awake;
-            runOnUiThread(new Runnable() { public void run() {
-                if(keep) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        @JavascriptInterface public String getPrinters(){
+            org.json.JSONArray items=new org.json.JSONArray();
+            for(PrinterProfiles.Profile p:PrinterProfiles.list(prefs))try{
+                JSONObject state=new JSONObject(MonitorService.snapshot(MainActivity.this,p.sn));
+                state.remove("history"); // list never includes credentials or chart history
+                items.put(new JSONObject().put("name",p.name).put("serial",p.sn).put("ip",p.ip).put("state",state));
+            }catch(Exception ignored){}
+            return items.toString();
+        }
+        @JavascriptInterface public boolean selectPrinter(String sn){
+            if(!visible)return false;
+            boolean ok=PrinterProfiles.select(prefs,sn);
+            if(ok)selectionGeneration++;
+            return ok;
+        }
+        @JavascriptInterface public String saveConfig(String editing,String name,String ip,String sn,String pin,boolean awake,boolean alerts) {
+            if(!visible)return "El panel debe estar visible.";
+            if(!editing.isEmpty()&&!editing.equals(PrinterProfiles.serial(editing,sn))&&MonitorService.hasData(MainActivity.this,editing))return "Para otro número de serie, añade una impresora nueva.";
+            String error=PrinterProfiles.save(prefs,editing,name,ip,sn,pin,awake,alerts);
+            if(!error.isEmpty())return error;
+            selectionGeneration++;
+            final boolean keep=awake;
+            runOnUiThread(new Runnable(){public void run(){
+                if(keep)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                startMonitor(changed);maybeRequestNotifications();
+                startMonitor(true);maybeRequestNotifications();
             }});
             return "";
         }
-        @JavascriptInterface public void forgetConfig() {
-            prefs.edit().remove("ip").remove("serial").remove("pin").putBoolean("monitorEnabled",false).commit();
-            MonitorState.clear();
-            runOnUiThread(new Runnable(){public void run(){stopMonitor();}});
+        @JavascriptInterface public boolean forgetConfig(String sn) {
+            if(!visible||!PrinterProfiles.remove(prefs,sn))return false;
+            selectionGeneration++;
+            runOnUiThread(new Runnable(){public void run(){
+                if(PrinterProfiles.list(prefs).isEmpty())stopMonitor();else startMonitor(true);
+            }});
+            return true;
         }
-        @JavascriptInterface public String getSnapshot(){
-            return MonitorState.snapshot(prefs.getBoolean("monitorEnabled",true));
+        @JavascriptInterface public String getSnapshot(String sn){
+            if(!sn.equals(prefs.getString("serial","")))return "{}";
+            return MonitorService.snapshot(MainActivity.this,sn);
         }
         @JavascriptInterface public String getWorkshop(){return WorkshopStore.get(MainActivity.this,prefs.getString("serial",""));}
         @JavascriptInterface public String saveWorkshop(String data){return WorkshopStore.save(MainActivity.this,prefs.getString("serial",""),data);}
@@ -198,34 +217,42 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean requestCamera(final int id){
             if(!visible||!configured()||!cameraBusy.compareAndSet(false,true))return false;
             final String ip=prefs.getString("ip","");
+            final long generation=selectionGeneration;
+            final int epoch=cameraEpoch.get();
             try{camera.execute(new Runnable(){public void run(){
                 String data="",error="";
-                try{data=CameraClient.snapshot(ip);}catch(Exception e){error="No hay imagen de la cámara. Comprueba que esté instalada y activa.";}
+                try{data=cameraClient.snapshot(ip,new java.util.function.BooleanSupplier(){public boolean getAsBoolean(){return visible&&generation==selectionGeneration&&epoch==cameraEpoch.get()&&!Thread.currentThread().isInterrupted();}});}
+                catch(CameraClient.CameraError e){error=e.getMessage();}
+                catch(Exception e){error=CameraClient.NO_IMAGE;}
                 finally{cameraBusy.set(false);}
                 final String result="window.cameraResult && window.cameraResult("+id+","+JSONObject.quote(data)+","+JSONObject.quote(error)+")";
-                runOnUiThread(new Runnable(){public void run(){if(visible&&web!=null&&ip.equals(prefs.getString("ip","")))web.evaluateJavascript(result,null);}});
+                runOnUiThread(new Runnable(){public void run(){if(visible&&web!=null&&generation==selectionGeneration&&epoch==cameraEpoch.get()&&ip.equals(prefs.getString("ip","")))web.evaluateJavascript(result,null);}});
             }});return true;}catch(RuntimeException e){cameraBusy.set(false);return false;}
         }
+        @JavascriptInterface public void stopCamera(){cameraEpoch.incrementAndGet();}
         @JavascriptInterface public void openCamera(){
             final String ip=prefs.getString("ip","");
             if(!visible||!configured()||!PrinterClient.localIp(ip))return;
-            runOnUiThread(new Runnable(){public void run(){try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("http://"+ip+":8080/?action=stream")));}catch(RuntimeException ignored){}}});
+            runOnUiThread(new Runnable(){public void run(){try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(cameraClient.streamUrl(ip))));}catch(RuntimeException ignored){}}});
         }
         @JavascriptInterface public String getJobHistory(){
             return MonitorService.history(MainActivity.this,prefs.getString("serial",""));
         }
-        @JavascriptInterface public String sendControl(String action,String file,double duration,long sampledAt){
+        @JavascriptInterface public String sendControl(String sn,String action,String file,double duration,long sampledAt){
             if(!visible)return "El panel debe estar visible para enviar una orden.";
-            return MonitorService.submit(action,file,duration,sampledAt,new MonitorService.Permit(){
-                public boolean canSend(){return visible&&!isFinishing()&&prefs.getBoolean("monitorEnabled",true);}
+            final long generation=selectionGeneration;
+            if(!sn.equals(prefs.getString("serial","")))return "La impresora seleccionada ha cambiado.";
+            return MonitorService.submit(sn,action,file,duration,sampledAt,new MonitorService.Permit(){
+                public boolean canSend(){return visible&&!isFinishing()&&generation==selectionGeneration&&sn.equals(prefs.getString("serial",""))&&prefs.getBoolean("monitorEnabled",true);}
             });
         }
         @JavascriptInterface public void setMonitoring(final boolean enabled){
             if(enabled&&!configured())return;
             prefs.edit().putBoolean("monitorEnabled",enabled).commit();
-            if(!enabled)MonitorState.stop();
+            if(!enabled)selectionGeneration++;
+
             runOnUiThread(new Runnable(){public void run(){
-                if(enabled){startMonitor(false);maybeRequestNotifications();}
+                if(enabled){startMonitor(true);maybeRequestNotifications();}
                 else stopMonitor();
             }});
         }
