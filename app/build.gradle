@@ -9,7 +9,7 @@ android {
         applicationId 'es.ad5x.control.community'
         minSdk 26
         targetSdk 34
-        versionCode 14
+        versionCode 15
         versionName '0.7.0-ce.1'
     }
     // Debug builds use the developer's standard local Android debug key.

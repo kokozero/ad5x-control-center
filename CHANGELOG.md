@@ -9,8 +9,9 @@
 - Printer commands are only enabled on a printer that identifies itself as an AD5X. Every other or unidentified model is monitoring-only.
 - PINs are encrypted with the Android Keystore, including those saved by earlier versions, and are no longer sent to the settings page. Leave the PIN blank when editing a printer to keep it.
 - Serial numbers are converted to capital letters when a printer is added, and can be corrected while that printer has no history or workshop data.
+- Pause and resume are confirmed for up to two minutes instead of 25 seconds, so a slow printer no longer shows a false error. Other orders can be sent after 25 seconds.
 - One damaged entry no longer hides the other saved printers.
-- GitHub Actions workflow for all tests, and a Windows build script. Android versionCode 14.
+- GitHub Actions workflow for all tests, and a Windows build script. Android versionCode 15.
 
 ## 0.6.1-ce.1
 

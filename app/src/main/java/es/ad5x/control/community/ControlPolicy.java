@@ -95,8 +95,9 @@ final class ControlPolicy {
         if(d==null||a==null)return false;
         String s=state(d);
         if(a==Action.CANCEL)return "cancel".equals(s)&&(file(d).isEmpty()||file(d).equals(expected));
-        if(a==Action.PAUSE)return paused(s)&&sameJob(d,expected,priorDuration);
-        if(a==Action.RESUME)return "printing".equals(s)&&sameJob(d,expected,priorDuration);
+        // The job was checked just before sending; the elapsed time may be restated on pause or resume.
+        if(a==Action.PAUSE)return paused(s)&&sameJob(d,expected,Double.NaN);
+        if(a==Action.RESUME)return "printing".equals(s)&&sameJob(d,expected,Double.NaN);
         if(a.isAdjustment())return "printing".equals(s)&&sameJob(d,expected,priorDuration)&&Math.abs(d.optDouble("SPEED".equals(a.name)?"printSpeedAdjust":"coolingFanSpeed",Double.NaN)-a.nozzle)<=1;
         double n=d.optDouble("rightTargetTemp",Double.NaN),b=d.optDouble("platTargetTemp",Double.NaN);
         if(a==Action.COOL)return Double.isFinite(n)&&Double.isFinite(b)&&n<=0&&b<=0&&n>=-100&&b>=-100;

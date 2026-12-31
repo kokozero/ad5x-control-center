@@ -32,13 +32,15 @@ final class MonitorState {
             return "No hay una lectura reciente de la impresora.";
         if(shownAt<=0||shownAt>now||now-shownAt>30000)
             return "La lectura anterior ya es antigua. Comprueba el estado y vuelve a confirmar.";
-        if(command!=null)return "Hay otra orden pendiente. Espera la confirmación.";
+        if(busy())return "Hay otra orden pendiente. Espera la confirmación.";
         String reason=ControlPolicy.allowed(action,latest,file,duration);
         if(!reason.isEmpty())return reason;
         command=new PendingControl(token,action,file,duration,System.nanoTime()/1000000L);
         controlMessage=ControlPolicy.label(action)+" · comprobando estado actual…";controlLevel="pending";
         return "";
     }
+    /** Pausing and resuming can take over 25 s: after that keep checking, but let the user send another order such as cancel. */
+    private boolean busy(){return command!=null&&(command.sentAt==0||System.nanoTime()/1000000L-command.sentAt<25000);}
     synchronized PendingControl pending(long token){
         return command!=null&&isCurrent(token)&&command.token==token?command:null;
     }
@@ -57,7 +59,7 @@ final class MonitorState {
         if(command==null||command.sentAt==0)return;
         if(ControlPolicy.verified(command.action,data,command.file,command.duration)){
             controlMessage=ControlPolicy.label(command.action)+" · confirmado por lectura de estado.";controlLevel="success";command=null;
-        }else if(System.nanoTime()/1000000L-command.sentAt>=25000){
+        }else if(System.nanoTime()/1000000L-command.sentAt>=120000){
             controlMessage="Resultado no confirmado. Comprueba la pantalla física; no se ha repetido la orden.";controlLevel="error";command=null;
         }
     }
@@ -153,7 +155,7 @@ final class MonitorState {
             return new JSONObject().put("enabled",enabled).put("running",running)
                 .put("latest",latest==null?JSONObject.NULL:latest).put("error",error)
                 .put("sampledAt",sampledAt).put("lastGoodAt",lastGoodAt)
-                .put("history",points).put("controlBusy",command!=null).put("controlMessage",controlMessage).put("controlLevel",controlLevel).toString();
+                .put("history",points).put("controlBusy",busy()).put("controlMessage",controlMessage).put("controlLevel",controlLevel).toString();
         }catch(Exception ignored){return "{}";}
     }
 }
