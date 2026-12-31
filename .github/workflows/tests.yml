@@ -27,10 +27,13 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/node_modules" >> "$GITHUB_ENV"
           echo "CHROMIUM=/usr/bin/google-chrome" >> "$GITHUB_ENV"
       - name: Interface tests
-        run: for t in tests/*.test.js; do echo "== $t"; node "$t" || exit 1; done
+        run: r=0; for t in tests/*.test.js; do echo "== $t"; node "$t" || r=1; done; exit $r
       - name: Browser tests
-        run: for t in tests/*.test.cjs; do echo "== $t"; node "$t" || exit 1; done
+        if: ${{ !cancelled() }}
+        run: r=0; for t in tests/*.test.cjs; do echo "== $t"; node "$t" || r=1; done; exit $r
       - name: Java tests
+        if: ${{ !cancelled() }}
         run: bash scripts/test-jvm.sh
       - name: Compile unsigned app
+        if: ${{ !cancelled() }}
         run: bash scripts/build-direct.sh

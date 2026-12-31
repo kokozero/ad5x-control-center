@@ -44,7 +44,7 @@ const fs=require('node:fs'),path=require('node:path');
   await p.locator('#closeWorkshop').click();
   await p.evaluate(id=>cameraResult(id,"data:image/jpeg;base64,abc",""),id3);
   assert.equal(await p.locator('#cameraImage').isHidden(),true);
-  assert.equal(await p.evaluate(()=>cameraOn),false);
+  await p.waitForFunction(()=>!cameraOn,null,{timeout:5000}); // the dialog's close event arrives on the next frame
   assert.ok(await p.evaluate(()=>stops>=3));
   assert.deepEqual(errors,[]);
   console.log("Camera browser PASS: localized diagnostics, backoff, image display, stop, browser handoff, stale callback");
