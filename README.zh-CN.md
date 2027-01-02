@@ -4,7 +4,9 @@
 
 ## [⬇ 下载安卓版 APK](https://github.com/kokozero/ad5x-control-center/releases/download/v0.7.0-ce.1/AD5X-Control-Center-Community-v0.7.0-ce.1.apk)
 
-**v0.7.0-ce.1** · 预发布版 · Android 8.0+ · [查看所有版本](https://github.com/kokozero/ad5x-control-center/releases)
+**v0.7.0-ce.1** · **推荐版本** · Android 8.0+ · [查看所有版本](https://github.com/kokozero/ad5x-control-center/releases)
+
+🧪 **公开测试版：[0.8.0 beta 1](https://github.com/kokozero/ad5x-control-center/releases/tag/v0.8.0-beta.1)**，新增自动扣减耗材、实验性 AI 摄像头监看、“仅通过 VPN”模式和应用内更新。可能存在问题，日常使用请选择 0.7.0。
 
 [English](README.md) · [Español](README.es.md) · 简体中文
 

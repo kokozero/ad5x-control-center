@@ -4,7 +4,9 @@ Antes AD5X Control Center. Es la misma app con la misma firma: se instala encima
 
 ## [⬇ Descargar APK para Android](https://github.com/kokozero/ad5x-control-center/releases/download/v0.7.0-ce.1/AD5X-Control-Center-Community-v0.7.0-ce.1.apk)
 
-**v0.7.0-ce.1** · Versión preliminar · Android 8.0+ · [Todas las versiones](https://github.com/kokozero/ad5x-control-center/releases)
+**v0.7.0-ce.1** · **Versión recomendada** · Android 8.0+ · [Todas las versiones](https://github.com/kokozero/ad5x-control-center/releases)
+
+🧪 **Beta abierta: [0.8.0 beta 1](https://github.com/kokozero/ad5x-control-center/releases/tag/v0.8.0-beta.1)**, con descuento automático de filamento, vigilancia experimental de la cámara con IA, modo «Solo por VPN» y actualización desde la app. Puede tener fallos. Para el día a día, usa la 0.7.0.
 
 Español · [🇬🇧 English](README.md) · [简体中文](README.zh-CN.md)
 
