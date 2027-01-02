@@ -9,8 +9,8 @@ android {
         applicationId 'es.ad5x.control.community'
         minSdk 26
         targetSdk 34
-        versionCode 15
-        versionName '0.7.0-ce.1'
+        versionCode 16
+        versionName '0.8.0-beta.1'
     }
     // Debug builds use the developer's standard local Android debug key.
     // Release APKs must be signed separately with a maintainer-owned key.
@@ -19,8 +19,12 @@ android {
             minifyEnabled false
         }
     }
+    defaultConfig { ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' } }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+}
+dependencies {
+    implementation files('libs/litert.jar', 'libs/litert-api.jar')
 }

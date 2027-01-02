@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
   ck(testAppearance.accent==="mint"&&!testAppearance.swap&&testAppearance.graph&&testAppearance.slots,"reset default");
   $("doneAppearance").click();$("updatesButton").click();
   $("checkNow").click();ck(testManualChecks===1&&testUpdateStatus==="available"&&!testAutoUpdates,"manual lookup without opting in");
-  ck($("updateStatus").textContent.includes("v0.7.0-ce.1")&&!$("updatesButton").classList.contains("available"),"manual status, no opt-in badge");
+  ck($("updateStatus").textContent.includes("v0.9.0-ce.1")&&!$("updatesButton").classList.contains("available"),"manual status, no opt-in badge");
   $("autoUpdates").click();ck(testAutoUpdates&&$("updatesButton").classList.contains("available"),"opt-in and update badge");
   $("openReleases").click();ck(testOpenReleases===1,"explicit navigation");
   $("autoUpdates").click();ck(!testAutoUpdates&&!$("updatesButton").classList.contains("available"),"opt-out");

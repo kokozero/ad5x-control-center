@@ -32,7 +32,7 @@ let testAppearance={accent:"mint",swap:false,graph:true,slots:true}, testAutoUpd
 Object.assign(window.NativePanel,{
   getAppearance:()=>JSON.stringify(testAppearance),
   saveAppearance:(accent,swap,graph,slots)=>{testAppearance={accent,swap,graph,slots};},
-  getUpdateState:()=>JSON.stringify({enabled:testAutoUpdates,status:testUpdateStatus,busy:false,current:"v0.6.0-ce.1",tag:testUpdateStatus==="available"?"v0.7.0-ce.1":"",retryAllowed:true,checkedAt:testUpdateChecks?Date.now():0}),
+  getUpdateState:()=>JSON.stringify({enabled:testAutoUpdates,status:testUpdateStatus,busy:false,current:"v0.8.0-beta.1",tag:testUpdateStatus==="available"?"v0.9.0-ce.1":"",retryAllowed:true,checkedAt:testUpdateChecks?Date.now():0}),
   setAutoUpdates:on=>{testAutoUpdates=on;},
   checkUpdates:manual=>{if(!manual&&!testAutoUpdates)return false;testUpdateChecks++;if(manual)testManualChecks++;testUpdateStatus="available";return true;},
   openReleases:()=>{testOpenReleases++;}

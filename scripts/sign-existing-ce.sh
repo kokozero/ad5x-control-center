@@ -9,7 +9,7 @@ IN="$1"; KS="$2"; ALIAS="$3"; OUT="$4"
 BT="$ANDROID_BUILD_TOOLS"
 EXPECTED=351bfc141ccd3d4c29fe4cfe378166e42ee4c2a26245fad8fdebb06633823352
 BADGING="$("$BT/aapt2" dump badging "$IN")"
-[[ "$BADGING" == "package: name='es.ad5x.control.community' versionCode='15' versionName='0.7.0-ce.1'"* ]] || { echo 'Unexpected package or version' >&2; exit 66; }
+[[ "$BADGING" == "package: name='es.ad5x.control.community' versionCode='16' versionName='0.8.0-beta.1'"* ]] || { echo 'Unexpected package or version' >&2; exit 66; }
 TMP="$(mktemp -d "$(dirname "$OUT")/.nexo-sign.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --out "$TMP/candidate.apk" "$IN"

@@ -2,8 +2,8 @@
 # Firma el APK en este PC con la clave original. Si la clave viene en un ZIP, se extrae a una carpeta temporal que se borra al terminar.
 param([string]$Clave)
 $raiz = Split-Path $PSScriptRoot
-$sinFirmar = Join-Path $raiz 'build-direct\Nexo-0.7.0-ce.1-unsigned.apk'
-$firmado = Join-Path $raiz 'build-direct\AD5X-Control-Center-Community-v0.7.0-ce.1.apk'
+$sinFirmar = Join-Path $raiz 'build-direct\Nexo-0.8.0-beta.1-unsigned.apk'
+$firmado = Join-Path $raiz 'build-direct\AD5X-Control-Center-Community-v0.8.0-beta.1.apk'
 $temporal = "$firmado.tmp"
 $esperado = '351bfc141ccd3d4c29fe4cfe378166e42ee4c2a26245fad8fdebb06633823352'
 $java = "$env:ProgramFiles\Android\Android Studio\jbr\bin\java.exe"

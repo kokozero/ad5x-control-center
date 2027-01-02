@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0-beta.1 — open beta
+
+- Workshop → Spools: when a print finishes, its grams are deducted from the spool assigned to each IFS slot, once per job, also if it ended with the panel closed. The last deduction can be undone.
+- AD5X: reads the grams per colour of the running job from the printer (read-only `POST /gcodeList`, once per job) and fills the empty fields of Workshop → Filament. Based on unofficial community documentation; not yet verified on a real printer.
+- Without those grams: the amounts typed in Filament if they match the printer's total, or the total when only one slot is loaded and used.
+- Nothing is guessed: if the spool, slot or amounts are unclear, or the print was cancelled or not confirmed, a deduction waits for your confirmation. Stock never goes below zero and a shortage is shown.
+- Jobs recorded by earlier versions are not deducted. The demo never changes the inventory.
+- It is not known whether the printer's grams include purged filament.
+- VPN only (Settings, off by default): for a phone away from home. Nothing is sent to the printer unless a VPN with a specific route to it is up, so its serial number and PIN never reach another network. This mode can view data and pause the print, with confirmation; every other command is blocked. Needs a VPN app such as Tailscale and a router for the printer at home; none is bundled.
+- Watch with AI (Workshop → Camera, off by default, experimental): the PrintGuard Light model checks the camera on this device every 10 seconds, after the first 5 minutes, and warns after three detections in a row. Warnings only: it never pauses or cancels. Needs the device on its charger. Adds LiteRT 1.4.2 and the model, so the APK grows to about 13 MB, and only ARM devices are supported.
+- Also warn my phone (Workshop → Camera, off by default): the tablet answers signed questions about the AI watch on port 18899, and a phone with the tablet's IP in Settings shows the same warning. It also warns when the tablet stops answering or watching. No pictures, no commands, and the serial number and PIN are not sent. Tested with two copies on one tablet, not yet between two devices over a VPN.
+- Update now and automatic installation (Updates, off by default): downloads the official APK from GitHub, checks its published SHA-256 and lets Android check the signature. Unattended installation only on Wi-Fi and never during a print. Android may ask for confirmation. Monitoring resumes by itself after updating, but the dashboard has to be opened again.
+- Betas are only offered to devices that already run a beta. Android versionCode 16.
+- Checked on a real AD5X: connection, a complete short print, its history and the warning for a camera without picture. Not yet checked there: filament deduction and pausing in this version.
+- The AI was tested with drawn pictures and a simulated printer only, not yet with a real camera or a real failure. VPN only was tested with the VPN off; the connected case is not yet verified in this version.
+- scripts/test-device.sh runs the Java tests on a tablet over USB from Windows.
+
 ## 0.7.0-ce.1 — community pre-release
 
 - New name: Nexo Print Control. Same application ID, storage and signing certificate, so it updates in place.

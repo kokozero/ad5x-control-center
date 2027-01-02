@@ -61,6 +61,8 @@ final class ControlPolicy {
         if(!model.isEmpty())return model.matches("(?i)(flash\\s*forge\\s*)?(ad5x|adventurer\\s*5x)");
         return d.optJSONObject("matlStationInfo")!=null;
     }
+    /** Away from home only the order that stops a failing print; nothing that heats or moves the printer unseen. */
+    static boolean remote(Action a){return a==Action.PAUSE;}
     static String allowed(Action a,JSONObject d,String expected,double priorDuration){
         if(a==null||d==null)return "No hay datos recientes para ejecutar la orden.";
         if(!controllable(d))return "Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora.";

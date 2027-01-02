@@ -18,6 +18,7 @@ function showAppearance(persist){
   if(a.graph)requestAnimationFrame(()=>drawChart());
 }
 function updateSupported(){return native&&typeof native.getUpdateState==="function"&&typeof native.checkUpdates==="function";}
+const installTexts={DOWNLOADING:["Descargando actualización…","pending"],INSTALLING:["Instalando actualización…","pending"],CONFIRM:["Confirma la instalación en la pantalla de Android.","pending"],PRINTING:["No se actualiza durante una impresión. Espera a que termine.","pending"],PERMISSION:["Permite que Nexo instale aplicaciones y vuelve a pulsar «Actualizar ahora».","pending"],FAILED:["No se pudo instalar la actualización. Puedes descargarla desde GitHub.","error"],INVALID:["El archivo descargado no coincide con el oficial. No se ha instalado.","error"]};
 function renderUpdateState(){
   const supported=updateSupported();
   if(supported)try{updateState=JSON.parse(native.getUpdateState())||{};}catch(_){updateState={status:"error"};}
@@ -25,12 +26,16 @@ function renderUpdateState(){
   $("autoUpdates").disabled=!supported;
   $("checkNow").disabled=!supported||updateState.busy===true||updateState.retryAllowed===false;
   $("openReleases").disabled=!supported;
-  const available=updateState.status==="available"&&typeof updateState.tag==="string"&&/^v\d+\.\d+\.\d+(?:-ce\.\d+)?$/.test(updateState.tag);
+  const available=updateState.status==="available"&&typeof updateState.tag==="string"&&/^v\d+\.\d+\.\d+(?:-(?:ce|beta)\.\d+)?$/.test(updateState.tag);
+  const canInstall=supported&&typeof native.installUpdate==="function",step=canInstall&&available?installTexts[updateState.install]:null;
+  $("autoInstall").disabled=!canInstall;$("autoInstall").checked=updateState.autoInstall===true;
+  $("installNow").hidden=!canInstall||!available;$("installNow").disabled=["DOWNLOADING","INSTALLING"].includes(updateState.install);
   $("updatesButton").textContent=available&&updateState.enabled?I18n.t("Actualización disponible"):I18n.t("Actualizaciones");
   $("updatesButton").classList.toggle("available",available&&updateState.enabled===true);
   let title=I18n.t("No se han buscado actualizaciones."),level="";
   if(!supported)title=I18n.t("Comprobación de actualizaciones disponible en Android.");
   else if(updateState.busy){title=I18n.t("Buscando actualizaciones…");level="pending";}
+  else if(step)[title,level]=[I18n.t(step[0]),step[1]];
   else if(available){title=I18n.t("Actualización disponible")+" · "+updateState.tag;level="success";}
   else if(updateState.status==="current")title=I18n.t("No se ha encontrado una versión posterior compatible.");
   else if(updateState.status==="none")title=I18n.t("No se han encontrado publicaciones compatibles con APK.");
@@ -76,6 +81,11 @@ function initPreferences(){
     native.setAutoUpdates($("autoUpdates").checked);renderUpdateState();
     if(updateState.enabled)tryUpdateCheck(false);
   });
+  $("autoInstall").addEventListener("change",()=>{
+    if(!updateSupported())return;
+    native.setAutoInstall($("autoInstall").checked);renderUpdateState();if(updateState.enabled)tryUpdateCheck(false);
+  });
+  $("installNow").addEventListener("click",()=>{try{native.installUpdate();}catch(_){}renderUpdateState();});
   $("checkNow").addEventListener("click",()=>tryUpdateCheck(true));
   $("openReleases").addEventListener("click",()=>{if(updateSupported())native.openReleases();});
   window.addEventListener("ad5xlang",()=>{showAppearance(false);renderUpdateState();});

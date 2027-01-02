@@ -14,6 +14,7 @@ public final class ControlAndHistoryTest {
     public static void main(String[] args)throws Exception{
         ControlPolicy.Action pause=ControlPolicy.Action.PAUSE,resume=ControlPolicy.Action.RESUME,cancel=ControlPolicy.Action.CANCEL,pla=ControlPolicy.Action.PLA;
         ck(ControlPolicy.parse("arbitrary G-code")==null,"reject unlisted command");
+        for(String s:new String[]{"PAUSE","RESUME","CANCEL","PLA","PETG:235:60","TPU","COOL","SPEED:100","FAN:50"})ck(ControlPolicy.remote(ControlPolicy.parse(s))=="PAUSE".equals(s),"VPN only allows just the pause: "+s);
         JSONObject payload=ControlPolicy.payload(resume);
         ck("jobCtl_cmd".equals(payload.getString("cmd"))&&"continue".equals(payload.getJSONObject("args").getString("action")),"resume wire command");
         payload=ControlPolicy.payload(cancel);
@@ -63,7 +64,7 @@ public final class ControlAndHistoryTest {
         ck(ControlPolicy.verified(fan,d("printing","a.3mf",31).put("coolingFanSpeed",45),"a.3mf",20),"fan readback");
         ck(ControlPolicy.verified(heat,d("ready","",0).put("rightTargetTemp",240).put("platTargetTemp",75),"",0),"custom profile readback");
         state.clear();
-        long token=state.begin(),now=System.currentTimeMillis();
+        long token=state.begin(),now=System.currentTimeMillis()-10; // later samples must not be in the future
         state.record(token,r(active),now);
         ck(!state.requestControl(token,pause,"a.3mf",30,now-31000).isEmpty(),"stale shown telemetry rejected");
         ck(state.requestControl(token,pause,"a.3mf",30,now).isEmpty(),"control queued");
@@ -118,6 +119,41 @@ public final class ControlAndHistoryTest {
         ck(t.observedSeconds()==70,"canceled and unknown durations counted too");
         JobTracker old=new JobTracker(new JSONObject().put("entries",new JSONArray().put(new JSONObject().put("elapsed",3600))).toString());
         ck(old.observedSeconds()==3600,"migrate v0.3 history");
+        // Grams per colour: untrusted answer of /gcodeList
+        String good="{'gcodeListDetail':[{'gcodeFileName':'otra.3mf'},{'gcodeFileName':'m.3mf','totalFilamentWeight':145.72,'useMatlStation':true,'gcodeToolDatas':["
+            +"{'toolId':0,'materialName':'PLA','materialColor':'#ffffff','filamentWeight':2.46,'slotId':0},{'toolId':1,'materialName':'PLA','materialColor':'#FF0000','filamentWeight':140.48,'slotId':2},"
+            +"{'toolId':2,'materialName':'PLA','materialColor':'#00FF00','filamentWeight':0,'slotId':3},{'toolId':3,'materialName':'PLA','materialColor':'rojo','filamentWeight':2.78,'slotId':9}]}]}";
+        JSONObject plan=PrinterClient.toolPlan(new JSONObject(good),"m.3mf");
+        JSONArray tools=plan.getJSONArray("tools");
+        ck(tools.length()==3&&plan.getDouble("total")==145.72&&tools.getJSONObject(0).getInt("s")==0&&"#FFFFFF".equals(tools.getJSONObject(0).getString("c")),"grams per colour");
+        ck(tools.getJSONObject(1).getInt("s")==2&&tools.getJSONObject(2).getInt("t")==4&&tools.getJSONObject(2).getInt("s")==0&&tools.getJSONObject(2).getString("c").isEmpty(),"invalid slot and colour dropped");
+        ck(PrinterClient.toolPlan(new JSONObject("{'gcodeList':['m.3mf']}"),"m.3mf")==null,"names only");
+        ck(PrinterClient.toolPlan(new JSONObject(good),"x.3mf")==null,"file not listed");
+        for(String[] bad:new String[][]{{"2.46","'2.46'"},{"2.46","-1"},{"2.46","1e9"},{"'toolId':1","'toolId':0"},{"'toolId':1","'toolId':7"},{"'toolId':1","'toolId':0.5"},{"'gcodeToolDatas'","'x'"}})
+            ck(PrinterClient.toolPlan(new JSONObject(good.replace(bad[0],bad[1])),"m.3mf")==null,"malformed "+bad[1]);
+        ck(PrinterClient.toolPlan(new JSONObject(good.replace("otra.3mf'","m.3mf','gcodeToolDatas':[{'toolId':0,'filamentWeight':9}]")),"m.3mf")==null,"two different files with one name");
+        // What the tracker keeps for the inventory
+        String station="{'currentSlot':4,'slotInfos':[{'slotId':1,'hasFilament':true,'materialName':'PLA','materialColor':'#ffffff'},{'slotId':2,'hasFilament':true,'materialName':'PLA','materialColor':'#FF0000'},{'slotId':3,'hasFilament':false},{'slotId':4,'hasFilament':false}]}";
+        t=new JobTracker("{}");
+        JSONObject m=d("printing","m.3mf",5).put("printLayer",0).put("matlStationInfo",new JSONObject(station));
+        t.observe(r(m),now);
+        ck(t.needsSpools()&&"m.3mf".equals(t.needsTools()),"asks for spools and grams");
+        t.setSpools("{'spools':[{'id':'a','name':'Roja','material':'PLA','g':500,'slot':2,'price':20},{'id':'r','name':'Reserva','g':900,'slot':0}]}");
+        t.setTools("m.3mf",fail);ck(!t.needsTools().isEmpty(),"lost connection retried");
+        t.setTools("b.3mf",r(plan));ck(!new JSONObject(t.job()).getJSONObject("active").getJSONObject("usage").has("tools"),"answer for another file ignored");
+        t.setTools("m.3mf",r(plan));ck(t.needsTools().isEmpty(),"asked once per job");
+        m.put("printLayer",3);m.getJSONObject("matlStationInfo").put("currentSlot",2);t.observe(r(m),now+1);
+        JSONObject u=new JSONObject(t.job()).getJSONObject("active").getJSONObject("usage");
+        ck(u.getInt("seen")==4&&!u.has("changed")&&u.getJSONArray("slots").length()==2&&u.getJSONArray("spools").length()==1,"slots and spools at the start");
+        t=new JobTracker(t.save(now+2));
+        ck(t.needsTools().isEmpty()&&!t.needsSpools(),"restart keeps the answer");
+        m.getJSONObject("matlStationInfo").getJSONArray("slotInfos").getJSONObject(1).put("hasFilament",false);t.observe(r(m),now+3);
+        t.observe(r(d("completed","m.3mf",50)),now+4);
+        JSONObject ended=new JSONArray(t.history()).getJSONObject(0);
+        ck(ended.getJSONObject("usage").getInt("changed")==4&&ended.getJSONObject("usage").getJSONArray("tools").length()==3,"finished job keeps its data");
+        ck(new JSONObject(t.job()).getLong("last")==now&&!new JSONObject(t.job()).has("active"),"panel is told about the finished job");
+        t=new JobTracker("{}");t.observe(r(d("printing","m.3mf",5).put("pid","0029")),now);
+        ck(t.needsTools().isEmpty(),"only the AD5X is asked");
         System.out.println("Control policy, command confirmation, history and notifications: OK");
     }
 }

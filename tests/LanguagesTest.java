@@ -13,6 +13,7 @@ public class LanguagesTest {
       if(Languages.notification(lang,"Recording printer temperatures.").equals("Recording printer temperatures."))throw new AssertionError(lang+": monitoring body");
       String label=Languages.notification(lang,"Nexo · Print complete");
       if(!label.startsWith("Nexo · ")||label.contains("Print complete")||!Languages.notification(lang,"pieza.gcode has completed.").startsWith("pieza.gcode · "))throw new AssertionError(lang);
+      for(String text:new String[]{"The tablet does not answer or is not watching this print.","Nexo AI watch","AI watch","Ignore for this print","No camera picture: the AI is not watching.","The AI sees something like a failure. Check the printer: it may be a false alarm."})if(Languages.notification(lang,text).equals(text))throw new AssertionError(lang+": "+text);
       if(!Languages.notification(lang,"Code 123. Check the physical screen.").contains("123"))throw new AssertionError(lang);
     }
     for(String tag:new String[]{"zh-Hant","zh-TW","sv-SE"})if(!Languages.detect(Locale.forLanguageTag(tag)).equals("en"))throw new AssertionError(tag);

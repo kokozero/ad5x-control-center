@@ -250,6 +250,7 @@ function poll(){
   if(mode==="demo"){display(makeDemo(demoTick++));refreshControls();schedule(3000);return;}
   try{applySnapshot(JSON.parse(native.getSnapshot(config.serial||"")));}
   catch(_){showError(L.t("No se pudo leer el estado del monitor."));}
+  if(typeof settleWorkshop==="function")settleWorkshop();
   if($("jobHistory").open)renderHistory();
   schedule(1500);
 }
@@ -303,11 +304,12 @@ function openSettings(add=false){
   const fresh=add===true;editingPrinter=fresh?"":config.serial||"";
   $("settings").querySelector("h2").textContent=editingPrinter?L.t("Conectar impresora"):fleetText("Añadir impresora","Add printer");
   $("printerName").value=fresh?"":config.name||"AD5X";$("ip").value=fresh?"":config.ip||"";$("serial").value=fresh?"":config.serial||"";$("serial").readOnly=!!editingPrinter&&config.serialLocked===true;$("pin").value="";const saved=!fresh&&!!config.hasPin;$("pin").required=!saved;$("pin").placeholder=L.t(saved?"PIN guardado. Escríbelo solo para cambiarlo.":"Código de vinculación");$("forgetConfig").hidden=!editingPrinter;
-  $("pin").type="password";$("showPin").textContent=L.t("Ver");$("awake").checked=config.awake!==false;$("alerts").checked=config.alerts!==false;
+  $("pin").type="password";$("showPin").textContent=L.t("Ver");$("awake").checked=config.awake!==false;$("alerts").checked=config.alerts!==false;$("vpnOnly").checked=config.vpnOnly===true;$("tabletIp").value=config.tabletIp||"";
   $("formError").textContent="";$("settings").showModal();
 }
 const controlLabels={PAUSE:"Pausar la impresión",RESUME:"Reanudar la impresión",CANCEL:"Cancelar la impresión",PLA:"Precalentar PLA (extrusor 210 °C y cama 50 °C)",PETG:"Precalentar PETG (extrusor 235 °C y cama 60 °C)",TPU:"Precalentar TPU (extrusor 230 °C y cama 40 °C)",COOL:"Apagar los calentadores"};
-function commandAllowed(action,d){
+function commandAllowed(action,d,vpnOnly=config.vpnOnly===true){
+  if(vpnOnly&&action!=="PAUSE")return false; // keep in step with ControlPolicy.remote
   if(!controllable(d))return false;
   const s=typeof d.status==="string"?d.status.toLowerCase():"";
   const name=typeof d.printFileName==="string"?d.printFileName.trim():"";
@@ -332,7 +334,7 @@ function refreshControls(){
   if($("currentFan"))$("currentFan").textContent=ready&&numeric(liveRaw,"coolingFanSpeed")!==null?numeric(liveRaw,"coolingFanSpeed")+" %":"—";
   if(typeof updatePresetLabels==="function")updatePresetLabels();
   const el=$("controlStatus");
-  el.textContent=L.nativeText(controlMessage)||(ready&&!controllable(liveRaw)?L.t("Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora."):ready?L.t("Selecciona una acción."):L.t("Conecta el monitor para habilitar las acciones."));
+  el.textContent=L.nativeText(controlMessage)||(ready&&!controllable(liveRaw)?L.t("Solo monitorización: los controles de este modelo aún no están verificados. Usa la pantalla de la impresora."):ready&&config.vpnOnly===true?L.t("Solo por VPN: desde este dispositivo solo se puede pausar. Reanuda o cancela desde casa."):ready?L.t("Selecciona una acción."):L.t("Conecta el monitor para habilitar las acciones."));
   el.className="control-status "+(["pending","success","error"].includes(controlLevel)?controlLevel:"");
 }
 function sendCommand(a){
@@ -347,7 +349,7 @@ function sendCommand(a){
     const p=activeProfile(a);actual=a+":"+p.n+":"+p.b;label=L.t("Precalentar ")+a+L.t(" (extrusor ")+p.n+L.t(" °C y cama ")+p.b+" °C)";
   }
   const target=config.serial||"";let prompt=(config.name||target)+" · "+label+"?";
-  if(["PAUSE","RESUME","CANCEL","SPEED","FAN"].includes(a))prompt+=("\n"+L.t("Trabajo: "))+name+(a==="CANCEL"?("\n"+L.t("La impresión se perderá.")):"");
+  if(["PAUSE","RESUME","CANCEL","SPEED","FAN"].includes(a))prompt+=("\n"+L.t("Trabajo: "))+name+(a==="CANCEL"?("\n"+L.t("La impresión se perderá.")):"")+(config.vpnOnly===true?"\n"+L.t("Estás fuera de casa: tendrás que reanudarla o cancelarla allí. Tras la pausa, la impresora puede seguir caliente."):"");
   else if(a!=="COOL")prompt+=("\n"+L.t("Comprueba las temperaturas de tu filamento y permanece junto a la impresora. Apaga los calentadores cuando termines."));
   if(!confirm(prompt))return;
   try{
@@ -397,7 +399,7 @@ function init(){
   $("configForm").addEventListener("submit",e=>{
     e.preventDefault();if(!native)return;
     const ip=$("ip").value.trim(),serial=$("serial").value.trim(),pin=$("pin").value.trim(),awake=$("awake").checked,alerts=$("alerts").checked;
-    let err;try{err=native.saveConfig(editingPrinter,$("printerName").value.trim(),ip,serial,pin,awake,alerts);}catch(_){err=L.t("No se pudo guardar la configuración.");}
+    let err;try{err=native.saveConfig(editingPrinter,$("printerName").value.trim(),ip,serial,pin,awake,alerts,$("vpnOnly").checked,$("tabletIp").value.trim());}catch(_){err=L.t("No se pudo guardar la configuración.");}
     if(err){$("formError").textContent=L.nativeText(err);return;}
      $("pin").value="";$("settings").close();reloadPrinter();
   });

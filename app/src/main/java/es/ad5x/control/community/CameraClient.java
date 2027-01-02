@@ -7,7 +7,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.Proxy;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.util.function.BooleanSupplier;
@@ -28,6 +27,9 @@ final class CameraClient {
     private String previousIp="";
     private int previous=-1;
 
+    // Some cameras accept one connection at a time: the view and the watch take turns.
+    private static final java.util.concurrent.ConcurrentHashMap<String,Object> TURNS=new java.util.concurrent.ConcurrentHashMap<>();
+
     interface ConnectionFactory { HttpURLConnection open(URL url)throws IOException; }
     static final class CameraError extends IOException {
         private static final long serialVersionUID=1L;
@@ -35,7 +37,9 @@ final class CameraClient {
         CameraError(String text,int priority){super(text);this.priority=priority;}
     }
     private final ConnectionFactory factory;
-    CameraClient(){this(new ConnectionFactory(){public HttpURLConnection open(URL url)throws IOException{return (HttpURLConnection)url.openConnection(Proxy.NO_PROXY);}});}
+    CameraClient(){this(new ConnectionFactory(){public HttpURLConnection open(URL url)throws IOException{
+        try{return VpnRoute.open(url);}catch(VpnRoute.Blocked e){throw new CameraError(VpnRoute.BLOCKED,6);}
+    }});}
     CameraClient(ConnectionFactory factory){this.factory=factory;}
 
     String snapshot(String ip,BooleanSupplier active)throws IOException {
@@ -47,6 +51,10 @@ final class CameraClient {
     }
     byte[] frame(String ip,BooleanSupplier active)throws IOException {
         if(!PrinterClient.localIp(ip))throw new CameraError(UNREACHABLE,1);
+        TURNS.putIfAbsent(ip,new Object());
+        synchronized(TURNS.get(ip)){return take(ip,active);}
+    }
+    private byte[] take(String ip,BooleanSupplier active)throws IOException {
         final long deadline=System.nanoTime()+TOTAL_NS;
         int preferred;
         synchronized(this){preferred=ip.equals(previousIp)?previous:-1;}

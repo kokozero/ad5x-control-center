@@ -34,10 +34,10 @@ Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al re
 - Datos de IFS, velocidad y ventilador de capa cuando los informa el firmware.
 - Pausar, reanudar, cancelar, precalentar en reposo, apagar calentadores, ajustar velocidad y ventilador, con restricciones de estado y confirmación.
 - Historial de hasta 200 trabajos observados y avisos de Android.
-- **Taller**: calculadora de material y electricidad, inventario manual de bobinas, estadísticas, mantenimiento configurable, perfiles PLA/PETG/TPU editables y cámara LAN opcional.
+- **Taller**: calculadora de material y electricidad, inventario de bobinas con descuento al terminar cada impresión, estadísticas, mantenimiento configurable, perfiles PLA/PETG/TPU editables y cámara LAN opcional.
 - Comprobación de filamento: contraste orientativo del peso estimado del trabajo completo con el inventario registrado en las ranuras IFS cargadas, y comprobación manual por ranura con los gramos del laminador.
 - **Personalización:** acentos menta, azul o violeta, intercambio de las columnas y vista más despejada al ocultar detalles de gráfica o bobinas sin perder temperaturas, progreso ni avisos. Ajustes locales persistentes.
-- **Actualizaciones opcionales:** aviso de nuevas versiones dentro de la app, desactivado por defecto; consulta manual y acceso explícito a GitHub Releases. No descarga ni instala nada automáticamente.
+- **Actualizaciones opcionales:** aviso de nuevas versiones dentro de la app, desactivado por defecto; consulta manual y acceso explícito a GitHub Releases. Desde la 0.8.0 puede descargar e instalar la versión oficial si lo pides, o de forma automática si lo activas. Nunca durante una impresión.
 - Demostración con datos ficticios; no emite órdenes.
 
 Sin publicidad, analítica, telemetría en nube ni exportación a Excel.
@@ -115,12 +115,12 @@ El identificador Android `es.ad5x.control.community` es independiente de la edic
 - Detener el monitor **no** apaga los calentadores ni cancela impresiones. Android, la red, una desconexión o un reinicio pueden interrumpir el servicio.
 - La API local usa HTTP sin cifrado. No abras los puertos de la impresora a Internet. Las credenciales se guardan en preferencias privadas de Android y el PIN se cifra con el almacén de claves de Android; las copias de seguridad están deshabilitadas. El historial y los datos del Taller pertenecen a cada dispositivo y no se sincronizan mediante la VPN; un móvil recién conectado no muestra trabajos anteriores registrados por otra tablet.
 - La consulta opcional de versiones es independiente de la impresión, requiere Internet y usa solo metadatos públicos de GitHub por HTTPS. La consulta automática está desactivada por defecto y se realiza como máximo una vez cada 24 horas con el panel visible; la consulta manual tiene otro límite. GitHub recibe metadatos ordinarios de conexión como la IP de origen; no recibe datos de la impresora, credenciales, historial ni telemetría. La app no descarga ni instala APK; comprueba personalmente las publicaciones.
-- Una VPN privada podría permitir usar la IPv4 privada existente, y el creador ha confirmado la monitorización en su configuración. No se garantiza el funcionamiento con otras VPN ni se habilitan nuevas órdenes remotas. [Guía experimental de VPN](docs/VPN.md).
+- Una VPN privada podría permitir usar la IPv4 privada existente, y el creador ha confirmado la monitorización en su configuración. No se garantiza el funcionamiento con otras VPN ni se habilitan nuevas órdenes remotas; con «Solo por VPN» únicamente se puede pausar. [Guía experimental de VPN](docs/VPN.md).
 - La hora de finalización es orientativa; se oculta ante una pausa, datos antiguos o ausencia de tiempo restante.
-- Los avisos de filamento son visuales, no mediciones de sensores ni pausas automáticas. Un stock total suficiente no garantiza que sobre material de cada color. Introduce los gramos previstos del laminador por ranura IFS para compararlos con el inventario manual; el plan no se guarda.
-- El inventario es manual, los gramos del firmware pueden estar incompletos (sobre todo en multicolor); el coste eléctrico se estima con tu potencia y tarifa, no con un medidor.
+- Los avisos de filamento son visuales, no mediciones de sensores ni pausas automáticas. Un stock total suficiente no garantiza que sobre material de cada color. Introduce los gramos previstos del laminador por ranura IFS para compararlos con el inventario; en la AD5X se rellenan solos si la impresora los da.
+- Al terminar una impresión se descuentan los gramos estimados de cada bobina asignada; si hay dudas o se cancela, se pide confirmación. No son una medición y no está confirmado si incluyen la purga; el coste eléctrico se estima con tu potencia y tarifa, no con un medidor.
 - El mantenimiento suma la duración de trabajos cerrados observados, no el contador interno de la impresora. Intervalo inicial de 1000 h, editable. Sigue también las indicaciones del manual de tu equipo.
-- La cámara se activa a petición y no se consulta mientras la vista está oculta. La disponibilidad depende del firmware y del accesorio.
+- La cámara se activa a petición y no se consulta mientras la vista está oculta, salvo si activas «Vigilar con IA». Esa opción analiza las imágenes en el propio dispositivo, no las guarda ni las envía, y solo avisa. Puede fallar: no sustituye la supervisión ni protege contra incendios. La disponibilidad depende del firmware y del accesorio.
 
 ## Compilar y colaborar
 

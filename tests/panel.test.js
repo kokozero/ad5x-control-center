@@ -37,7 +37,7 @@ assert.equal(freshSnapshot({running:true,latest:{status:"printing"},sampledAt:no
 assert.equal(freshSnapshot({running:true,latest:{status:"printing"},sampledAt:now-16000},now),false);
 assert.equal(freshSnapshot({running:false,latest:{status:"printing"},sampledAt:now-1000},now),false);
 console.log("Pruebas de historial nativo, huecos y frescura: OK");
-const panel=require("../app/src/main/assets/panel.js"),commandAllowed=(a,d)=>panel.commandAllowed(a,{pid:"0026",...d});
+const panel=require("../app/src/main/assets/panel.js"),commandAllowed=(a,d,vpn)=>panel.commandAllowed(a,{pid:"0026",...d},vpn);
 for(const pid of ["0026","26","0x0026",38])assert.equal(commandAllowed("PLA",{status:"ready",pid}),true,"AD5X "+pid);
 for(const pid of ["0023","0024","38","0029",36,26,"x"])assert.equal(commandAllowed("PLA",{status:"ready",pid}),false,"read-only "+pid);
 assert.equal(commandAllowed("PLA",{status:"ready",pid:"0024",model:"AD5X"}),false);
@@ -86,4 +86,12 @@ console.log("Pruebas de botones y bloqueos según estado: OK");
 }
 
 assert.equal(commandAllowed("PAUSE",{status:"printing",printFileName:"test",model:"Creator 5 Pro"}),false);
+{
+  const job={status:"printing",printFileName:"a.3mf",pid:"0026"};
+  assert.equal(commandAllowed("PAUSE",job,true),true);
+  assert.equal(commandAllowed("PAUSE",{...job,pid:"0024"},true),false);
+  for(const a of ["CANCEL","SPEED","FAN"]){assert.equal(commandAllowed(a,job,false),true);assert.equal(commandAllowed(a,job,true),false);}
+  assert.equal(commandAllowed("RESUME",{...job,status:"pause"},true),false);
+  for(const a of ["PLA","PETG","TPU","COOL"])assert.equal(commandAllowed(a,{status:"ready",pid:"0026"},true),false);
+}
 assert.equal(commandAllowed("PLA",{status:"ready",nozzleCnt:9}),false);

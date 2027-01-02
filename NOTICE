@@ -2,4 +2,10 @@ Nexo — Community Edition (formerly AD5X Control Center)
 Copyright (C) 2026 AD5X Control Center contributors
 Project initiated by @KokoZero (https://github.com/KokoZero).
 Licensed under GNU GPL version 3 only (GPL-3.0-only); see LICENSE.
+
+Third-party components, under their own licenses (texts in app/src/main/assets/licenses):
+- PrintGuard "Light" detection model, Copyright (C) 2026 Oliver Bravery, AGPL-3.0-only with attribution terms.
+  Unmodified copy of models/light/model.tflite, https://github.com/oliverbravery/PrintGuard (v3.2.0, commit a88106d8).
+- LiteRT 1.4.2 (app/libs, app/src/main/jniLibs), Google, Apache-2.0, https://github.com/google-ai-edge/LiteRT
+
 This is an independent community project, not an official product of Flashforge.

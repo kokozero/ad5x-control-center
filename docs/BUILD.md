@@ -21,7 +21,7 @@ export ECJ_JAR=/path/to/ecj.jar
 bash scripts/build-direct.sh
 ```
 
-For custom installations set `ANDROID_BUILD_TOOLS` and `ANDROID_JAR` explicitly. The direct script produces `build-direct/Nexo-0.7.0-ce.1-unsigned.apk`. Version metadata in the script and Gradle must agree. Use an empty build output for a release (delete only local generated output after checking its path). The direct build was verified in the project workspace; the separate Gradle workflow was not executed there.
+For custom installations set `ANDROID_BUILD_TOOLS` and `ANDROID_JAR` explicitly. The direct script produces `build-direct/Nexo-0.8.0-beta.1-unsigned.apk`. Version metadata in the script and Gradle must agree. Use an empty build output for a release (delete only local generated output after checking its path). The direct build was verified in the project workspace; the separate Gradle workflow was not executed there.
 
 ## Local tests
 
@@ -30,6 +30,7 @@ Node.js (18+ recommended):
 ```sh
 node tests/panel.test.js
 node tests/workshop.test.js
+node tests/usage.test.js
 node tests/instruments.test.js
 node tests/preferences.test.js
 ```
@@ -43,7 +44,7 @@ export JSON_TEST_JAR=/path/to/json.jar
 bash scripts/test-jvm.sh
 ```
 
-Browser demo: open `app/src/main/assets/index.html`. For the mock bridge integration test, copy assets to a temporary directory, copy `tests/native-mock.js` and `tests/workshop-browser-mock.js` to it, insert the first script before panel.js and the second after instruments.js in the copied HTML. Open it with a Chromium browser; successful execution adds `data-workshop-test="PASS"` to the body. For the additional language, ETA, stock and large-view integration test, use `tests/instruments-browser-mock.js` instead of `tests/workshop-browser-mock.js`. It sets `data-v05-test="PASS"` on successful completion. For CE 0.6, use tests/preferences-browser-mock.js as the final script (and #dashboard in the test URL); success sets data-v06-test="PASS". It exercises appearance, update opt-in/opt-out, simulated release notifications, explicit navigation and language. The JVM suite tests release tag/asset selection and request throttling. These tests use simulated credentials and releases, never communicate with a printer or GitHub, and do not replace on-device tests.
+Browser demo: open `app/src/main/assets/index.html`. For the mock bridge integration test, copy assets to a temporary directory, copy `tests/native-mock.js` and `tests/workshop-browser-mock.js` to it, insert the first script before panel.js and the second after instruments.js in the copied HTML. Open it with a Chromium browser; successful execution adds `data-workshop-test="PASS"` to the body. For the additional language, ETA, stock and large-view integration test, use `tests/instruments-browser-mock.js` instead of `tests/workshop-browser-mock.js`. It sets `data-v05-test="PASS"` on successful completion. For CE 0.6, use tests/preferences-browser-mock.js as the final script (and #dashboard in the test URL); success sets data-v06-test="PASS". It exercises appearance, update opt-in/opt-out, simulated release notifications, explicit navigation and language. For automatic deduction, use tests/usage-browser-mock.js as the final script (and #dashboard); success sets data-v08-test="PASS". The JVM suite tests release tag/asset selection and request throttling. These tests use simulated credentials and releases, never communicate with a printer or GitHub, and do not replace on-device tests.
 
 ## Sign a personal fork
 
@@ -62,7 +63,7 @@ Use the published release's existing private key for follow-up releases. The APK
 # Android Build Tools on PATH; apksigner prompts for passwords.
 apksigner sign --ks /secure/location/release.p12 \
   --ks-key-alias ad5x-community --out community.apk \
-  build-direct/Nexo-0.7.0-ce.1-unsigned.apk
+  build-direct/Nexo-0.8.0-beta.1-unsigned.apk
 apksigner verify --verbose --print-certs community.apk
 sha256sum community.apk
 ```

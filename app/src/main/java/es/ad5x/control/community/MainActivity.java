@@ -34,8 +34,9 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("local_printer", MODE_PRIVATE);
         PrinterProfiles.secure(prefs);
+        VpnRoute.init(this);
         appearance=getSharedPreferences("appearance", MODE_PRIVATE);
-        updates=new UpdateChecker(getSharedPreferences("release_check", MODE_PRIVATE));
+        updates=new UpdateChecker(this,getSharedPreferences("release_check", MODE_PRIVATE));
         getWindow().setStatusBarColor(Color.parseColor("#101820"));
         getWindow().setNavigationBarColor(Color.parseColor("#101820"));
         if (prefs.getBoolean("awake", true)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -62,7 +63,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
-        visible=true;
+        visible=MonitorService.panelVisible=true;
         if(prefs.getBoolean("monitorEnabled",true)&&configured()){
             startMonitor(true);
             maybeRequestNotifications();
@@ -70,7 +71,7 @@ public class MainActivity extends Activity {
         if (web != null) { web.onResume(); web.evaluateJavascript("window.panelVisibility && window.panelVisibility(true)", null); }
     }
     @Override protected void onPause() {
-        visible=false;
+        visible=MonitorService.panelVisible=false;
         if (web != null) { web.evaluateJavascript("window.panelVisibility && window.panelVisibility(false)", null); web.onPause(); }
         super.onPause();
     }
@@ -124,6 +125,22 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getUpdateState(){return updates.snapshot();}
         @JavascriptInterface public void setAutoUpdates(boolean enabled){if(visible)updates.setEnabled(enabled);}
         @JavascriptInterface public boolean checkUpdates(boolean manual){return visible&&updates.request(manual);}
+        @JavascriptInterface public void setAutoInstall(boolean on){
+            if(!visible)return;
+            updates.setAutoInstall(on);
+            if(on&&!getPackageManager().canRequestPackageInstalls())askInstallPermission();
+        }
+        @JavascriptInterface public boolean installUpdate(){
+            if(!visible)return false;
+            Intent ask=UpdateInstaller.confirmation;
+            if(UpdateInstaller.state==UpdateInstaller.State.CONFIRM&&ask!=null){try{startActivity(ask);return true;}catch(RuntimeException ignored){}}
+            if(!getPackageManager().canRequestPackageInstalls()){UpdateInstaller.state=UpdateInstaller.State.PERMISSION;askInstallPermission();return false;}
+            return updates.install(true);
+        }
+        private void askInstallPermission(){
+            try{startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,android.net.Uri.parse("package:"+getPackageName())));}
+            catch(RuntimeException ignored){}
+        }
         @JavascriptInterface public void communityAction(final String action){
             if(!visible || action==null)return;
             runOnUiThread(new Runnable(){public void run(){
@@ -167,7 +184,7 @@ public class MainActivity extends Activity {
             try {
                 PrinterProfiles.Profile p=PrinterProfiles.find(prefs,prefs.getString("serial",""));
                 JSONObject data=p==null?new JSONObject().put("name","AD5X"):p.json().put("hasPin",!p.pin.isEmpty()).put("serialLocked",MonitorService.hasData(MainActivity.this,p.sn));
-                return data.put("awake",prefs.getBoolean("awake",true)).put("alerts",prefs.getBoolean("alertsEnabled",true)).toString();
+                return data.put("awake",prefs.getBoolean("awake",true)).put("alerts",prefs.getBoolean("alertsEnabled",true)).put("vpnOnly",prefs.getBoolean("vpnOnly",false)).put("tabletIp",prefs.getString("tabletIp","")).toString();
             } catch (Exception ex) { return "{}"; }
         }
         @JavascriptInterface public String getPrinters(){
@@ -185,11 +202,17 @@ public class MainActivity extends Activity {
             if(ok)selectionGeneration++;
             return ok;
         }
-        @JavascriptInterface public String saveConfig(String editing,String name,String ip,String sn,String pin,boolean awake,boolean alerts) {
+        @JavascriptInterface public String saveConfig(String editing,String name,String ip,String sn,String pin,boolean awake,boolean alerts,boolean vpnOnly,String tabletIp) {
             if(!visible)return "El panel debe estar visible.";
             if(!editing.isEmpty()&&!editing.equals(PrinterProfiles.serial(editing,sn))&&MonitorService.hasData(MainActivity.this,editing))return "Para otro número de serie, añade una impresora nueva.";
+            tabletIp=tabletIp.trim();
+            if(!tabletIp.isEmpty()&&!WatchLink.address(tabletIp))return "Introduce una IP válida para la tablet, por ejemplo 192.168.1.60 o 100.64.0.10.";
+            boolean before=prefs.getBoolean("vpnOnly",false);
+            // Tightened before the new address is stored, relaxed only after it was.
+            if(vpnOnly&&!prefs.edit().putBoolean("vpnOnly",true).commit())return "No se pudo guardar la configuración.";
             String error=PrinterProfiles.save(prefs,editing,name,ip,sn,pin,awake,alerts);
-            if(!error.isEmpty())return error;
+            if(!error.isEmpty()){prefs.edit().putBoolean("vpnOnly",before).commit();return error;}
+            prefs.edit().putBoolean("vpnOnly",vpnOnly).putString("tabletIp",tabletIp).commit();
             selectionGeneration++;
             final boolean keep=awake;
             runOnUiThread(new Runnable(){public void run(){
@@ -201,6 +224,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean forgetConfig(String sn) {
             if(!visible||!PrinterProfiles.remove(prefs,sn))return false;
+            prefs.edit().remove(MonitorService.watchKey(sn)).apply();
             selectionGeneration++;
             runOnUiThread(new Runnable(){public void run(){
                 if(PrinterProfiles.list(prefs).isEmpty())stopMonitor();else startMonitor(true);
@@ -232,11 +256,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stopCamera(){cameraEpoch.incrementAndGet();}
         @JavascriptInterface public void openCamera(){
             final String ip=prefs.getString("ip","");
-            if(!visible||!configured()||!PrinterClient.localIp(ip))return;
+            if(!visible||!configured()||!PrinterClient.localIp(ip)||VpnRoute.only())return; // the browser is not bound to the VPN
             runOnUiThread(new Runnable(){public void run(){try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(cameraClient.streamUrl(ip))));}catch(RuntimeException ignored){}}});
         }
         @JavascriptInterface public String getJobHistory(){
             return MonitorService.history(MainActivity.this,prefs.getString("serial",""));
+        }
+        @JavascriptInterface public String getWatch(){return MonitorService.watch(MainActivity.this,prefs.getString("serial",""));}
+        @JavascriptInterface public void setWatch(boolean on){
+            String sn=prefs.getString("serial","");
+            if(visible&&!sn.isEmpty())prefs.edit().putBoolean(MonitorService.watchKey(sn),on).apply();
+        }
+        @JavascriptInterface public void setShareWatch(boolean on){if(visible)prefs.edit().putBoolean("shareWatch",on).apply();}
+        @JavascriptInterface public void ignoreWatch(){if(visible)MonitorService.ignoreWatch(MonitorService.key(prefs.getString("serial","")));}
+        @JavascriptInterface public String getPrintJob(){
+            return MonitorService.job(MainActivity.this,prefs.getString("serial",""));
         }
         @JavascriptInterface public String sendControl(String sn,String action,String file,double duration,long sampledAt){
             if(!visible)return "El panel debe estar visible para enviar una orden.";

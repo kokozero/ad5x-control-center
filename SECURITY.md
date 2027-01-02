@@ -18,4 +18,4 @@ Do not publish your printer SN/PIN, IP layout, saved preferences, release keys, 
 - APKs from untrusted sources may differ from the community release. Verify the SHA-256 and signing certificate.
 - Private signing keys are stored separately and must never be committed or shared in an issue.
 
-- Optional updates use a fixed HTTPS-only GitHub release metadata endpoint, disabled by default; no printer identifiers or credentials are included. No automatic downloads or installation. Treat third-party forks and APK files as untrusted until verified.
+- Optional updates use a fixed HTTPS-only GitHub release metadata endpoint, disabled by default; no printer identifiers or credentials are included. Installing from the app, by hand or automatically, is off by default: only the named APK of an official release is accepted, its SHA-256 must match the one GitHub publishes, and Android rejects any other signing certificate. Treat third-party forks and APK files as untrusted until verified.

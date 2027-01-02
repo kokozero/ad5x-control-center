@@ -3,7 +3,7 @@
 const I=typeof I18n!=="undefined"?I18n:require("./i18n.js");
 const bi=(es,en)=>I.pair(es,en);
 const dec=v=>Number(v).toLocaleString(I.locale(),{maximumFractionDigits:1});
-let instrumentMode=false, checkedRaw=null, checkedAt=0, planAmounts=["","","",""];
+let instrumentMode=false, checkedRaw=null, checkedAt=0, planAmounts=["","","",""],planJob=0;
 function finiteField(o,k,min,max){
   if(!o||o[k]===null||o[k]===undefined||typeof o[k]==="boolean"||(typeof o[k]==="string"&&!o[k].trim()))return null;
   const n=Number(o[k]);return Number.isFinite(n)&&n>=min&&n<=max?n:null;
@@ -81,18 +81,38 @@ function describeAuto(result){
     case "incomplete":return {level:"neutral",short:bi("Inventario IFS incompleto","Incomplete IFS inventory"),detail:bi("Asigna las bobinas cargadas en Taller → Bobinas. Estimación del trabajo: ","Assign loaded spools in Workshop → Spools. Job estimate: ")+dec(result.estimate)+" g."};
     case "unknown":return {level:"neutral",short:bi("IFS no confirmado","IFS not confirmed"),detail:bi("No hay información completa de todas las ranuras. Estimación del trabajo: ","Information for all slots is incomplete. Job estimate: ")+dec(result.estimate)+" g."};
     case "noestimate":return {level:"neutral",short:bi("Sin estimación del firmware","No firmware estimate"),detail:bi("Comprueba los gramos del laminador por ranura.","Check slicer grams per slot.")};
+    case "pending":return {level:"neutral",short:I.t("Descuento pendiente de confirmar"),detail:I.t("Revísalo en Taller → Bobinas.")};
     default:return {level:"neutral",short:bi("Comprobar filamento","Check filament"),detail:bi("Comprueba los gramos por ranura antes de imprimir.","Check grams per slot before printing.")};
   }
+}
+const pendingUsage=()=>mode==="live"&&typeof workshop!=="undefined"&&workshop.usage.pending.length>0;
+/* Typed amounts are saved with their job, so they still count if the panel is closed before it ends. */
+function storePlan(){
+  if(!native||mode!=="live"||!workshopReady)return;
+  const job=liveJob?liveJob.observedAt:0,empty=planAmounts.every(v=>String(v).trim()==="");
+  save({...workshop,plan:empty&&!job?null:{amounts:planAmounts.map(String),job,at:Date.now()}},"");
+}
+function restorePlan(){planJob=0;planAmounts=workshop.plan?[...workshop.plan.amounts]:["","","",""];if($("workshop").open&&activeTab==="check")renderFilamentCheck();}
+/* Fills the empty slots once per job with the grams the printer reports; never replaces what was typed. */
+function prefillPlan(job){
+  const tools=job&&job.usage&&Array.isArray(job.usage.tools)?job.usage.tools:null,rows=tools?jobPlan(job,workshop.spools,null).rows:[];
+  $("checkPrinter").textContent=tools?I.t("Gramos por color según la impresora: ")+rows.map(r=>r.tool+" · "+(r.material?r.material+" ":"")+r.g.toLocaleString(I.locale(),{maximumFractionDigits:2})+" g → "+(r.slot?"IFS "+r.slot:I.t("sin ranura confirmada"))).join("; "):job&&job.usage&&(job.usage.asked>=3||!job.usage.ad5x)?I.t("La impresora no ha dado los gramos por color de este trabajo."):"";
+  if(!tools||planJob===job.observedAt)return;
+  planJob=job.observedAt;
+  if(workshop.plan&&workshop.plan.job===planJob)return;
+  for(const r of rows)if(r.slot&&rows.filter(x=>x.slot===r.slot).length===1&&String(planAmounts[r.slot-1]).trim()==="")planAmounts[r.slot-1]=String(r.g);
+  if($("workshop").open&&activeTab==="check")renderFilamentCheck();
 }
 function refreshFilament(){
   if(!document.getElementById("filamentStatus"))return;
   // Demo must never expose or compare actual spool inventory against simulated firmware readings.
   const spools=typeof workshop!=="undefined"&&mode==="live"?workshop.spools:[];
   let result=mode==="live"?autoFilament(checkedRaw,spools,checkedAt):{status:"idle"};
+  if(result.status==="idle"&&pendingUsage())result={status:"pending"};
   const output=describeAuto(result);
   $("filamentStatus").textContent=output.level==="warning"?output.short+" · "+dec(result.stock)+"/"+dec(result.estimate)+" g":output.short;
   $("filamentStatus").className="filament-status "+output.level;
-  $("filamentStatus").title=output.detail;
+  $("filamentStatus").title=output.detail;$("filamentStatus").dataset.tab=result.status==="pending"?"spools":"check";
   $("bigStock").className="card instrument-stock "+output.level;
   $("bigStockMessage").textContent=output.short;
   $("bigStockDetail").textContent=output.detail;
@@ -125,7 +145,7 @@ function renderFilamentCheck(){
     const row=document.createElement("div"),name=document.createElement("strong"),stock=document.createElement("small"),label=document.createElement("label"),input=document.createElement("input"),res=document.createElement("span");
     row.className="check-slot";name.textContent="IFS "+i;stock.id="checkStock"+i;
     label.textContent=bi("Gramos previstos","Planned grams");input.type="number";input.min=0;input.max=100000;input.step="any";input.inputMode="decimal";input.value=planAmounts[i-1];
-    input.addEventListener("input",()=>{planAmounts[i-1]=input.validity.badInput?"invalid":input.value;renderPlanResult();});
+    input.addEventListener("input",()=>{planAmounts[i-1]=input.validity.badInput?"invalid":input.value;storePlan();renderPlanResult();});
     input.setAttribute("aria-label",bi("Gramos previstos IFS ","Planned grams IFS ")+i);
     res.id="checkSlotResult"+i;label.append(input);row.append(name,stock,label,res);box.append(row);
   }
@@ -160,8 +180,8 @@ function initInstruments(){
   setInstrumentMode(stored==="instrument",false);
   $("instrumentButton").addEventListener("click",()=>setInstrumentMode(!instrumentMode));
   $("languageButton").addEventListener("change",e=>I.set(e.target.value));
-  $("filamentStatus").addEventListener("click",()=>{$("workshopButton").click();selectTab("check");});
-  $("clearCheck").addEventListener("click",resetFilamentCheck);
+  $("filamentStatus").addEventListener("click",()=>{const tab=$("filamentStatus").dataset.tab;$("workshopButton").click();selectTab(tab);});
+  $("clearCheck").addEventListener("click",()=>{resetFilamentCheck();storePlan();});
   window.addEventListener("ad5xlang",()=>{setInstrumentMode(instrumentMode,false);refreshFilament();});
   refreshFilament();
 }

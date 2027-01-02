@@ -34,10 +34,10 @@ A free, open-source, local-network Android app for the Flashforge AD5X. It grew 
 - IFS material slots, print speed and part-cooling fan information when reported by the printer.
 - Confirmed pause, resume, cancel, idle preheating, heater shutdown, speed and part-cooling fan adjustments. Controls are restricted by printer state.
 - Print history (up to 200 observed jobs) and Android notifications.
-- **Workshop**: estimated material/electricity costs, manual spool inventory, history statistics, configurable maintenance interval, editable PLA/PETG/TPU preheat presets, optional LAN camera view.
+- **Workshop**: estimated material/electricity costs, spool inventory with deduction after each print, history statistics, configurable maintenance interval, editable PLA/PETG/TPU preheat presets, optional LAN camera view.
 - Filament check: advisory comparison of whole-job estimated mass with recorded stock in loaded IFS slots, and a manual slicer-based per-slot check in Workshop.
 - **Personalisation:** choose mint, blue or violet accents, swap the print and temperature panels, and hide chart or spool details without hiding temperatures, progress or warnings. Settings persist locally.
-- **Optional update checks:** in-app release notices, default off; manual checks and explicit opening of GitHub Releases. No automatic download or installation.
+- **Optional update checks:** in-app release notices, default off; manual checks and explicit opening of GitHub Releases. Since 0.8.0 it can download and install the official version when you ask, or automatically if you turn that on. Never during a print.
 - Local demo mode with simulated readings; it never sends printer commands.
 
 No advertising, analytics or cloud telemetry is included. No Excel export.
@@ -120,9 +120,9 @@ Other models, firmware versions and Android devices are **not guaranteed**. Repo
 - Update checks are independent of printing, require internet access, and use only GitHub public release metadata over HTTPS: automatic checks are opt-in, at most once per 24 hours while visible, with manual checks rate-limited separately. GitHub receives ordinary connection metadata such as the source IP; no printer data, credentials, history or telemetry are sent. The app does not download or install APKs. Verify releases yourself.
 - Private VPN routing may work with the existing private IPv4 connection, and the project creator has reported successful monitoring using one private VPN setup; other configurations remain unverified; no new remote-control capabilities are enabled. See [VPN test guide](docs/VPN.md).
 - The finish time is an estimate based on a recent firmware reading; it disappears when the print is paused, data is stale, or the remaining time is unavailable.
-- Filament warnings are visual advisories, not sensor measurements or automatic pauses. Total stock cannot prove that each colour is sufficient. For multicolour jobs, enter the slicer’s planned grams for the corresponding IFS slots and compare with manually recorded stock; the plan is not stored.
-- Spool stock is manually adjusted. Firmware weight is an estimate, potentially incomplete for multicolour jobs. Electricity cost uses your estimated average power and tariff, not metered energy. Maintenance hours are based on observed closed jobs, not an internal lifetime counter.
-- Camera snapshots are optional and only requested while enabled and visible. Opening a camera stream in your browser is an explicit action.
+- Filament warnings are visual advisories, not sensor measurements or automatic pauses. Total stock cannot prove that each colour is sufficient. For multicolour jobs, enter the slicer’s planned grams for the corresponding IFS slots and compare with recorded stock; on the AD5X they are filled in when the printer reports them.
+- When a print finishes, its estimated grams are deducted from each assigned spool; unclear or cancelled jobs wait for confirmation. These are estimates, not measurements, and it is not confirmed whether they include purge. Electricity cost uses your estimated average power and tariff, not metered energy. Maintenance hours are based on observed closed jobs, not an internal lifetime counter.
+- Camera snapshots are optional and only requested while enabled and visible, unless you turn on "Watch with AI". That option checks the pictures on the device itself, does not store or send them, and only warns. It can be wrong: it does not replace supervision or protect against fire. Opening a camera stream in your browser is an explicit action.
 
 ## Build from source
 

@@ -65,7 +65,7 @@
     <article id="bigStock" class="card instrument-stock"><label>Filamento</label><strong id="bigStockMessage">—</strong><small id="bigStockDetail"></small></article>
   </div>
 </main>
-<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><div class="footer-actions"><button id="appearanceButton" class="quiet about-link" type="button">Personalizar</button><button id="updatesButton" class="quiet about-link" type="button">Actualizaciones</button><button id="helpButton" class="quiet about-link" type="button">Ayúdanos a mejorar</button><button id="aboutButton" class="quiet about-link" type="button">CE 0.7.0 · GPL v3</button></div></footer>
+<footer><span id="updated">Sin lecturas recibidas</span><span id="firmware">Firmware —</span><div class="footer-actions"><button id="appearanceButton" class="quiet about-link" type="button">Personalizar</button><button id="updatesButton" class="quiet about-link" type="button">Actualizaciones</button><button id="helpButton" class="quiet about-link" type="button">Ayúdanos a mejorar</button><button id="aboutButton" class="quiet about-link" type="button">CE 0.8.0 beta · GPL v3</button></div></footer>
 <dialog id="appearanceDialog" class="preferences-dialog">
   <div class="dialog-head"><div><h2>Personalizar panel</h2><p>Los cambios se guardan automáticamente.</p></div><button id="closeAppearance" type="button" class="quiet" aria-label="Cerrar personalización">✕</button></div>
   <h3>Color de acento</h3>
@@ -82,7 +82,7 @@
   <div class="dialog-actions"><button id="resetAppearance" type="button" class="quiet">Restablecer diseño</button><button id="doneAppearance" type="button" class="primary">Listo</button></div>
 </dialog>
 <dialog id="helpDialog" class="preferences-dialog" aria-labelledby="helpTitle">
-  <div class="dialog-head"><div><h2 id="helpTitle">Ayúdanos a mejorar</h2><p>Nexo Print Control · 0.7.0-ce.1</p></div><button id="closeHelp" class="quiet" type="button" aria-label="Cerrar ayuda">✕</button></div>
+  <div class="dialog-head"><div><h2 id="helpTitle">Ayúdanos a mejorar</h2><p>Nexo Print Control · 0.8.0-beta.1</p></div><button id="closeHelp" class="quiet" type="button" aria-label="Cerrar ayuda">✕</button></div>
   <p>Los informes y sugerencias son públicos. Revisa el borrador en GitHub antes de enviarlo. Necesitarás una cuenta.</p>
   <div class="help-grid">
     <button class="primary" data-help="bug">Comunicar un error</button>
@@ -98,12 +98,14 @@
   <p id="helpError" role="alert" hidden>No se pudo abrir esta opción en tu dispositivo.</p>
 </dialog>
 <dialog id="updatesDialog" class="preferences-dialog">
-  <div class="dialog-head"><div><h2>Actualizaciones</h2><p>Community Edition · 0.7.0-ce.1</p></div><button id="closeUpdates" type="button" class="quiet" aria-label="Cerrar actualizaciones">✕</button></div>
+  <div class="dialog-head"><div><h2>Actualizaciones</h2><p>Community Edition · 0.8.0-beta.1</p></div><button id="closeUpdates" type="button" class="quiet" aria-label="Cerrar actualizaciones">✕</button></div>
   <label class="check"><input id="autoUpdates" type="checkbox"> Avisarme de nuevas versiones</label>
-  <p class="privacy">Opcional. Si lo activas, la app consulta GitHub por HTTPS como máximo una vez cada 24 horas mientras el panel está visible. No envía datos de la impresora, PIN, número de serie ni historial. No instala ni descarga actualizaciones automáticamente.</p>
+  <p class="privacy">Opcional. Si lo activas, la app consulta GitHub por HTTPS como máximo una vez cada 24 horas mientras el panel está visible. No envía datos de la impresora, PIN, número de serie ni historial.</p>
+  <label class="check"><input id="autoInstall" type="checkbox"> Instalar automáticamente (por wifi y sin impresiones en curso)</label>
+  <p class="privacy">Solo se instala la versión oficial de GitHub: la app comprueba el archivo y Android comprueba la firma. Android puede pedirte confirmación; desde Android 12, normalmente solo la primera vez. Al actualizar, el panel se cierra y la monitorización continúa.</p>
   <div id="updateStatus" class="control-status" role="status">No se han buscado actualizaciones.</div>
   <p id="lastUpdateCheck" class="privacy"></p>
-  <div class="dialog-actions"><button id="checkNow" type="button" class="primary">Buscar ahora</button><button id="openReleases" type="button" class="quiet">Ver publicaciones en GitHub</button></div>
+  <div class="dialog-actions"><button id="installNow" type="button" class="primary" hidden>Actualizar ahora</button><button id="checkNow" type="button" class="primary">Buscar ahora</button><button id="openReleases" type="button" class="quiet">Ver publicaciones en GitHub</button></div>
 </dialog>
 <dialog id="settings">
   <form id="configForm">
@@ -114,6 +116,10 @@
     <label for="pin">PIN / Check Code (Printer ID)</label><div class="pin-row"><input id="pin" name="pin" type="password" placeholder="Código de vinculación" required autocomplete="off" autocapitalize="off"><button id="showPin" type="button" class="quiet">Ver</button></div>
     <label class="check"><input id="awake" type="checkbox" checked> Mantener pantalla encendida mientras se muestra el panel</label>
     <label class="check"><input id="alerts" type="checkbox" checked> Avisos de impresión y mantenimiento</label>
+    <label class="check"><input id="vpnOnly" type="checkbox"> Solo por VPN (móvil fuera de casa)</label>
+    <p class="privacy">Con esta opción, la app solo contacta con la impresora si una VPN como Tailscale llega hasta ella. Así no envía el número de serie ni el PIN por otra wifi. Este dispositivo podrá ver los datos y pausar la impresión, pero no enviar otras órdenes. No la actives en la tablet de casa.</p>
+    <label for="tabletIp">IP de la tablet que vigila (solo en el móvil, opcional)</label><input id="tabletIp" type="text" inputmode="decimal" autocomplete="off" placeholder="192.168.1.60">
+    <p class="privacy">La tablet avisará a este móvil si la IA ve un posible fallo. En la tablet, activa «Avisar también a mi móvil» en Taller → Cámara: allí verás la IP.</p>
     <p class="privacy">La monitorización continúa al cambiar de aplicación. Puedes detenerla en el panel o desde su notificación. Los datos de la impresora se guardan en la aplicación, no se envían a Internet. La impresora usa HTTP sin cifrado: utiliza una red doméstica de confianza.</p>
     <p id="formError" role="alert"></p>
     <div class="dialog-actions"><button type="button" class="quiet" id="forgetConfig">Olvidar datos</button><button type="submit" class="primary">Guardar y conectar</button></div>
@@ -178,19 +184,21 @@
         <div class="field-action"><button type="submit" class="primary" id="saveSpool">Añadir bobina</button><button type="button" id="cancelSpool" class="quiet" hidden>Cancelar edición</button></div>
       </div>
     </form>
+    <div id="usageRows" class="spool-rows"></div>
     <div id="spoolRows" class="spool-rows"></div>
-    <p class="privacy">Stock manual. Introduce los gramos usados según el laminador o la báscula. La cantidad no se descuenta automáticamente; la ranura es una asignación manual.</p>
+    <p class="privacy">Al terminar una impresión se descuentan los gramos de la bobina asignada a cada ranura IFS. Si hay dudas o se cancela, se te pide confirmación. Son gramos estimados, no medidos; no está confirmado si incluyen la purga.</p>
   </section>
   <section data-pane="check" hidden>
-    <div class="tool-head"><h3>Comprobación de filamento</h3><span class="small-tag">Stock manual</span></div>
+    <div class="tool-head"><h3>Comprobación de filamento</h3><span class="small-tag">Stock registrado</span></div>
     <div class="check-summary" id="checkAuto" role="status"></div>
+    <p id="checkPrinter" class="privacy" role="status"></p>
     <p class="privacy">La estimación del firmware corresponde al trabajo completo y puede no incluir todos los colores. No equivale al filamento que queda por consumir. Una suma suficiente no garantiza que haya cantidad suficiente de cada color.</p>
     <h3>Antes de imprimir: gramos por ranura</h3>
     <p class="privacy">Introduce los gramos de cada color según tu laminador (incluye purga y margen). Deja vacías las ranuras que no uses. Se compara con las bobinas asignadas manualmente a IFS en el inventario.</p>
     <div class="filament-check-grid" id="checkRows"></div>
     <div id="checkResult" class="control-status" role="status"></div>
     <button id="clearCheck" class="quiet" type="button">Limpiar comprobación</button>
-    <p class="privacy">No se modifica el inventario ni se bloquea, pausa o cancela una impresión automáticamente. Revisa físicamente las bobinas antes de comenzar.</p>
+    <p class="privacy">Esta comprobación no bloquea, pausa ni cancela impresiones. El inventario se descuenta al terminar. Revisa físicamente las bobinas antes de comenzar.</p>
   </section>
   <section data-pane="stats" hidden>
     <div class="tool-head"><h3>Estadísticas del historial</h3><button id="refreshStats" class="quiet">Actualizar</button></div>
@@ -214,14 +222,22 @@
     <h3>Cámara opcional</h3>
     <div id="cameraFrame" class="camera-frame"><img id="cameraImage" alt="Vista de la cámara de impresión" hidden><span id="cameraStatus">Activa la vista si tu impresora tiene cámara.</span></div>
     <div class="dual-actions"><button id="toggleCamera" class="primary">Activar vista</button><button id="openStream" class="quiet">Abrir vídeo en navegador</button></div>
+    <label class="check"><input id="watchToggle" type="checkbox"> Vigilar con IA (experimental)</label>
+    <p id="watchStatus" class="control-status" role="status" hidden></p>
+    <button id="watchIgnore" type="button" class="quiet" hidden>Ignorar en esta impresión</button>
+    <p class="privacy">Una IA analiza la cámara en este dispositivo cada 10 segundos mientras se imprime y avisa si ve algo parecido a un fallo. No envía las imágenes ni da órdenes a la impresora. Puede no ver fallos o dar falsas alarmas: no sustituye la supervisión ni protege contra incendios.</p>
+    <label class="check"><input id="shareToggle" type="checkbox"> Avisar también a mi móvil</label>
+    <p id="shareAddress" class="control-status" role="status" hidden></p>
+    <p class="privacy">Permite que tu móvil consulte los avisos de la IA. Abre un puerto en la red local que solo responde a quien ya tenga el número de serie y el PIN de la impresora. No envía imágenes ni acepta órdenes.</p>
     <p class="privacy">La vista usa capturas JPEG o MJPEG locales (puerto 8080) solo mientras está abierta. La disponibilidad depende de la cámara y el firmware.</p>
   </section>
 </dialog>
 <dialog id="aboutDialog" class="history-dialog">
-  <div class="dialog-head"><div><h2>Nexo Print Control</h2><p>Community Edition · 0.7.0-ce.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
+  <div class="dialog-head"><div><h2>Nexo Print Control</h2><p>Community Edition · 0.8.0-beta.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
   <p>Proyecto independiente de código abierto para la Flashforge AD5X, impulsado por @KokoZero. No está afiliado a Flashforge.</p>
   <p>Licencia GNU GPL v3. Puedes usar, estudiar, modificar y redistribuir este software conforme a los términos de la licencia. Se entrega sin garantía.</p>
   <p class="privacy">El código fuente correspondiente y las instrucciones de compilación acompañan la publicación del APK. No compartas tu PIN ni tus claves personales.</p>
+  <p class="privacy">Vigilancia con IA: modelo PrintGuard Light, © 2026 Oliver Bravery, licencia AGPL v3. Motor LiteRT de Google, licencia Apache 2.0.</p>
   <details><summary>Leer la licencia completa (inglés)</summary><pre class="license-text">                    GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
